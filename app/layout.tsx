@@ -26,7 +26,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`font-sans antialiased`}>
-        <DashboardLayout>{children}</DashboardLayout>
+        {/* <DashboardLayout>{children}</DashboardLayout> */}
+        {children}
         <Analytics />
       </body>
     </html>

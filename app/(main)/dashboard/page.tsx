@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import React from "react";
 import { Users, Calendar, FileText } from "lucide-react";
 
 const dashboardData = [
