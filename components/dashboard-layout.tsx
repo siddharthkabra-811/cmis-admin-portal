@@ -21,8 +21,18 @@ export default function DashboardLayout({
     if (!auth) {
       router.push("/");
     } else {
-      setIsAuthenticated(true);
-      setLoading(false);
+      try {
+        const parsed = JSON.parse(auth);
+        // Check if token exists (new format) or just username (old format)
+        if (parsed.token || parsed.username) {
+          setIsAuthenticated(true);
+          setLoading(false);
+        } else {
+          router.push("/");
+        }
+      } catch {
+        router.push("/");
+      }
     }
   }, [router]);
 

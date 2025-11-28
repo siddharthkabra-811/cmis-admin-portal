@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -13,45 +13,49 @@ import { Plus, Trash2, Eye } from "lucide-react";
 import Link from "next/link";
 import { AddEventDialog } from "./page.client";
 
-const mockEvents = [
-  {
-    id: 1,
-    title: "Annual Coding Competition 2024",
-    description: "A comprehensive coding competition for all students",
-    date: "2024-06-15",
-    participants: 45,
-    judges: 8,
-  },
-  {
-    id: 2,
-    title: "Leadership Summit",
-    description: "Annual summit featuring industry leaders and mentorship",
-    date: "2024-07-20",
-    participants: 120,
-    judges: 5,
-  },
-  {
-    id: 3,
-    title: "Technical Workshop Series",
-    description: "Weekly workshops covering various tech topics",
-    date: "2024-08-10",
-    participants: 89,
-    judges: 3,
-  },
-  {
-    id: 4,
-    title: "Case Competition Finals",
-    description: "Final round of the semester-long case competition",
-    date: "2024-09-05",
-    participants: 32,
-    judges: 6,
-  },
-];
-
 export default function EventsPage() {
-  const [events, setEvents] = useState(mockEvents);
+  const [events, setEvents] = useState<any[]>([]);
   const [isOpen, setIsOpen] = useState(false);
-  const handleDelete = (id: number) => {
+  const [loading, setLoading] = useState(true);
+
+  // Fetch events from API
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const { api } = await import("@/lib/api-client");
+        const response = await api.getEvents();
+        
+        if (response.success) {
+          setEvents(response.data || []);
+        } else {
+          console.error("Failed to fetch events:", response.error);
+        }
+      } catch (error) {
+        console.error("Error fetching events:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchEvents();
+  }, []);
+
+  // Refresh events after creating a new one
+  const refreshEvents = async () => {
+    try {
+      const { api } = await import("@/lib/api-client");
+      const response = await api.getEvents();
+      
+      if (response.success) {
+        setEvents(response.data || []);
+      }
+    } catch (error) {
+      console.error("Error refreshing events:", error);
+    }
+  };
+
+  const handleDelete = (id: number | string) => {
+    // TODO: Implement delete API call
     setEvents(events.filter((event) => event.id !== id));
   };
 
@@ -92,22 +96,16 @@ export default function EventsPage() {
             <CardContent className="flex-1">
               <div className="space-y-3 mb-4">
                 <div>
-                  <p className="text-sm text-muted-foreground">Date</p>
+                  <p className="text-sm text-muted-foreground">Created</p>
                   <p className="font-medium">
-                    {new Date(event.date).toString()}
+                    {event.createdAt 
+                      ? new Date(event.createdAt).toLocaleDateString()
+                      : 'N/A'}
                   </p>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-sm text-muted-foreground">
-                      Participants
-                    </p>
-                    <p className="text-xl font-bold">{event.participants}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Judges</p>
-                    <p className="text-xl font-bold">{event.judges}</p>
-                  </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">Description</p>
+                  <p className="text-sm line-clamp-2">{event.description}</p>
                 </div>
               </div>
             </CardContent>
@@ -137,17 +135,30 @@ export default function EventsPage() {
         ))}
       </div>
 
-      {events.length === 0 && (
+      {loading ? (
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center py-12">
+            <p className="text-muted-foreground">Loading events...</p>
+          </CardContent>
+        </Card>
+      ) : events.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <p className="text-muted-foreground mb-4">No events found</p>
-            <Link href="/events?event=add">
-              <Button>Create First Event</Button>
-            </Link>
+            <Button onClick={() => setIsOpen(true)}>Create First Event</Button>
           </CardContent>
         </Card>
-      )}
-      <AddEventDialog isOpen={isOpen} setIsOpen={setIsOpen}/>
+      ) : null}
+      <AddEventDialog 
+        isOpen={isOpen} 
+        setIsOpen={(open: boolean) => {
+          setIsOpen(open);
+          if (!open) {
+            // Refresh events when dialog closes
+            refreshEvents();
+          }
+        }}
+      />
     </div>
   );
 }

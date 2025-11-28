@@ -16,22 +16,36 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const router = useRouter()
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setError("")
     setLoading(true)
 
-    // Simple validation - in production use proper authentication
-    setTimeout(() => {
-      if (username.trim() && password.trim()) {
-        // Store session
-        localStorage.setItem("cmis_auth", JSON.stringify({ username, timestamp: Date.now() }))
+    // Validate input
+    if (!username.trim() || !password.trim()) {
+      setError("Please enter both username and password")
+      setLoading(false)
+      return
+    }
+
+    try {
+      // Import API client dynamically to avoid SSR issues
+      const { api } = await import("@/lib/api-client")
+      
+      const response = await api.login(username, password)
+      
+      if (response.success) {
+        // Login successful, redirect to dashboard
         router.push("/dashboard")
       } else {
-        setError("Please enter both username and password")
+        setError(response.error || "Login failed")
         setLoading(false)
       }
-    }, 500)
+    } catch (err) {
+      console.error("Login error:", err)
+      setError("An error occurred during login")
+      setLoading(false)
+    }
   }
 
   return (

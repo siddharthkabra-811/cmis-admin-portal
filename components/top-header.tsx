@@ -22,13 +22,20 @@ export function TopHeader() {
   React.useEffect(() => {
     const auth = localStorage.getItem("cmis_auth")
     if (auth) {
-      const data = JSON.parse(auth)
-      setUsername(data.username)
+      try {
+        const data = JSON.parse(auth)
+        // Support both new format (user object) and old format (username string)
+        setUsername(data.user?.username || data.username || "User")
+      } catch {
+        setUsername("User")
+      }
     }
   }, [])
 
-  const handleLogout = () => {
-    localStorage.removeItem("cmis_auth")
+  const handleLogout = async () => {
+    // Import API client to use logout function
+    const { api } = await import("@/lib/api-client")
+    api.logout()
     router.push("/")
   }
 
