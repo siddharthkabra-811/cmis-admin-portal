@@ -32,16 +32,41 @@ export function AddEventDialog({
       return;
     }
 
-    setUploading(true);
-    // Simulate submission
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    setUploading(false);
+    if (!description.trim()) {
+      alert("Please enter event description");
+      return;
+    }
 
-    // Reset form
-    setTitle("");
-    setDescription("");
-    setPdfFile(null);
-    alert("Event created successfully!");
+    setUploading(true);
+
+    try {
+      // Import API client
+      const { api } = await import("@/lib/api-client");
+      
+      // TODO: Handle PDF file upload (would need separate upload endpoint or FormData)
+      const response = await api.createEvent({
+        title: title.trim(),
+        description: description.trim(),
+        // pdfUrl: pdfFile ? await uploadPdf(pdfFile) : undefined,
+      });
+
+      if (response.success) {
+        // Reset form
+        setTitle("");
+        setDescription("");
+        setPdfFile(null);
+        setIsOpen(false);
+        router.replace("/events");
+        // Optionally show success toast/notification
+      } else {
+        alert(response.error || "Failed to create event");
+      }
+    } catch (error) {
+      console.error("Error creating event:", error);
+      alert("An error occurred while creating the event");
+    } finally {
+      setUploading(false);
+    }
   };
 
   return (
