@@ -90,7 +90,7 @@ export default function EventDetailsPage() {
     mockEvents.find((e) => e.id === params.id) || mockEvents[0]
   );
   const [emailContent, setEmailContent] = useState(
-    `<p>Dear Judge,</p>\n<p>We are pleased to invite you to judge the <strong>${event.title}</strong>.</p>\n<p>Your expertise would be invaluable to our event.</p>\n<p>Best regards,<br/>CMIS Team</p>`
+    `<h3>Dear Judge,</h3>\n<p>We are pleased to invite you to judge the <strong>fdsfsd</strong>.</p>\n<p>Your expertise would be invaluable to our event.</p>\n<p>Best regards,<br/>CMIS Team</p>`
   );
   const [selectedJudges, setSelectedJudges] = useState<number[]>([]);
   const [sending, setSending] = useState(false);
