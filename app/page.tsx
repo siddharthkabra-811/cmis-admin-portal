@@ -1,53 +1,65 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Lock, LogIn } from "lucide-react"
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Lock, LogIn } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useForm } from "@mantine/form";
 
 export default function LoginPage() {
-  const [username, setUsername] = useState("")
-  const [password, setPassword] = useState("")
-  const [error, setError] = useState("")
-  const [loading, setLoading] = useState(false)
-  const router = useRouter()
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const form = useForm({
+    initialValues: {
+      username: "",
+      password: "",
+    },
+    validateInputOnBlur: true,
+    validateInputOnChange: true,
+  });
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError("")
-    setLoading(true)
-
-    // Validate input
-    if (!username.trim() || !password.trim()) {
-      setError("Please enter both username and password")
-      setLoading(false)
-      return
-    }
-
+  const handleLogin = async () => {
+    setError("");
+    setLoading(true);
     try {
-      // Import API client dynamically to avoid SSR issues
-      const { api } = await import("@/lib/api-client")
-      
-      const response = await api.login(username, password)
-      
-      if (response.success) {
-        // Login successful, redirect to dashboard
-        router.push("/dashboard")
-      } else {
-        setError(response.error || "Login failed")
-        setLoading(false)
-      }
-    } catch (err) {
-      console.error("Login error:", err)
-      setError("An error occurred during login")
-      setLoading(false)
-    }
-  }
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: form.values.username,
+          password: form.values.password,
+        }),
+      });
+      const data = await res.json();
 
+      if (!res.ok) {
+        throw new Error(data?.error || "Invalid username or password");
+      }
+  
+      localStorage.setItem("token", data?.data?.token ?? "");
+      router.push("/dashboard");
+    } catch (err: any) {
+      const message =
+        err?.message ||
+        err?.error ||
+        "Unable to log in. Please try again in a moment.";
+      setError(message);
+      setLoading(false);
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5 p-4">
       <Card className="w-full max-w-md shadow-lg">
@@ -58,10 +70,12 @@ export default function LoginPage() {
             </div>
           </div>
           <CardTitle className="text-2xl">CMIS Admin Portal</CardTitle>
-          <CardDescription>Council of Management Information Systems - Texas A&M University</CardDescription>
+          <CardDescription>
+            Council of Management Information Systems - Texas A&M University
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form onSubmit={form.onSubmit(handleLogin)} className="space-y-4">
             <div className="space-y-2">
               <label htmlFor="username" className="text-sm font-medium">
                 Username
@@ -69,9 +83,10 @@ export default function LoginPage() {
               <Input
                 id="username"
                 placeholder="Enter your username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                value={form.values.username}
                 disabled={loading}
+                key={form.key("username")}
+                {...form.getInputProps("username")}
                 className="h-10"
               />
             </div>
@@ -82,15 +97,20 @@ export default function LoginPage() {
               <Input
                 id="password"
                 type="password"
+                key={form.key("password")}
+                {...form.getInputProps("password")}
                 placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                value={form.values.password}
                 disabled={loading}
                 className="h-10"
               />
             </div>
             {error && <p className="text-destructive text-sm">{error}</p>}
-            <Button type="submit" disabled={loading} className="w-full h-10 gap-2">
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full h-10 gap-2"
+            >
               <LogIn className="h-4 w-4" />
               {loading ? "Logging in..." : "Login"}
             </Button>
@@ -98,5 +118,5 @@ export default function LoginPage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }
