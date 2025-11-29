@@ -13,82 +13,81 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import "react-quill/dist/quill.snow.css";
+import { useQuery } from "@tanstack/react-query";
 
 const ReactQuill = dynamic(() => import("react-quill"), {
   ssr: false,
   loading: () => <p>Loading editor...</p>,
 });
 
-const mockJudges = [
-  {
-    id: 1,
-    name: "Dr. James Wilson",
-    email: "j.wilson@tamu.edu",
-    expertise: "Data Science",
-  },
-  {
-    id: 2,
-    name: "Prof. Sarah Chen",
-    email: "s.chen@tamu.edu",
-    expertise: "Software Engineering",
-  },
-  {
-    id: 3,
-    name: "Dr. Michael Brown",
-    email: "m.brown@tamu.edu",
-    expertise: "Cloud Computing",
-  },
-  {
-    id: 4,
-    name: "Prof. Emily Davis",
-    email: "e.davis@tamu.edu",
-    expertise: "AI/ML",
-  },
-  {
-    id: 5,
-    name: "Dr. Robert Taylor",
-    email: "r.taylor@tamu.edu",
-    expertise: "Web Development",
-  },
-  {
-    id: 6,
-    name: "Prof. Lisa Anderson",
-    email: "l.anderson@tamu.edu",
-    expertise: "Cybersecurity",
-  },
-];
-
-const mockEvents = [
-  {
-    id: "1",
-    title: "Annual Coding Competition 2024",
-    description:
-      "A comprehensive coding competition for all students featuring multiple rounds and prizes",
-  },
-  {
-    id: "2",
-    title: "Leadership Summit",
-    description:
-      "Annual summit featuring industry leaders and mentorship opportunities",
-  },
-  {
-    id: "3",
-    title: "Technical Workshop Series",
-    description: "Weekly workshops covering various tech topics",
-  },
-  {
-    id: "4",
-    title: "Case Competition Finals",
-    description: "Final round of the semester-long case competition",
-  },
-];
-
 export default function EventDetailsPage() {
   const params = useParams();
   const router = useRouter();
-  const [event, setEvent] = useState(
-    mockEvents.find((e) => e.id === params.id) || mockEvents[0]
-  );
+  const { data, isLoading } = useQuery({
+    queryFn: async () => {
+      try {
+        const { api } = await import("@/lib/api-client");
+        const eventId = Array.isArray(params?.id)
+          ? params.id?.[0]
+          : params?.id ?? "";
+        const response = await api.getEventById(eventId);
+        if (response.success) {
+          return response.data || [];
+        } else {
+          console.error("Failed to fetch events:", response.error);
+          return [];
+        }
+      } catch (error) {
+        console.error("Error fetching events:", error);
+        return [];
+      }
+    },
+    queryKey: ["event-detail", params?.id],
+  });
+  const { data: judges, isLoading: isLoadingJudges } = useQuery({
+    queryFn: async () => {
+      try {
+        const { api } = await import("@/lib/api-client");
+        const eventId = Array.isArray(params?.id) ? params.id?.[0] : params?.id;
+        const response = await api.getJudges({
+          id: eventId,
+          esType: "",
+        });
+        if (response.success) {
+          return response.data || [];
+        } else {
+          console.error("Failed to fetch events:", response.error);
+          return [];
+        }
+      } catch (error) {
+        console.error("Error fetching events:", error);
+        return [];
+      }
+    },
+    queryKey: ["event-judges", params?.id],
+  });
+
+  const { data: judgeEmail, isLoading: isJudgeEmailLoading } = useQuery({
+    queryFn: async () => {
+      try {
+        const { api } = await import("@/lib/api-client");
+        const eventId = Array.isArray(params?.id)
+          ? params.id?.[0]
+          : params?.id ?? "";
+        const response = await api.getEventById(eventId);
+        if (response.success) {
+          return response.data || [];
+        } else {
+          console.error("Failed to fetch events:", response.error);
+          return [];
+        }
+      } catch (error) {
+        console.error("Error fetching events:", error);
+        return [];
+      }
+    },
+    queryKey: ["event-judge-email", params?.id],
+  });
   const [emailContent, setEmailContent] = useState(
     `<h3>Dear Judge,</h3>\n<p>We are pleased to invite you to judge the <strong>fdsfsd</strong>.</p>\n<p>Your expertise would be invaluable to our event.</p>\n<p>Best regards,<br/>CMIS Team</p>`
   );
@@ -97,7 +96,6 @@ export default function EventDetailsPage() {
 
   const handleSendEmail = async () => {
     if (selectedJudges.length === 0) {
-      alert("Please select at least one judge");
       return;
     }
 
@@ -105,7 +103,7 @@ export default function EventDetailsPage() {
     // Simulate sending email
     await new Promise((resolve) => setTimeout(resolve, 1500));
     setSending(false);
-    alert(`Email sent to ${selectedJudges.length} judge(s)`);
+    // alert(`Email sent to ${selectedJudges.length} judge(s)`);
     setSelectedJudges([]);
   };
 
@@ -114,7 +112,7 @@ export default function EventDetailsPage() {
       prev.includes(id) ? prev.filter((j) => j !== id) : [...prev, id]
     );
   };
-
+  console.log(judges);
   return (
     <div className="p-8 space-y-6">
       {/* Back Button */}
@@ -126,8 +124,8 @@ export default function EventDetailsPage() {
       {/* Event Details */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl">{event.title}</CardTitle>
-          <CardDescription>{event.description}</CardDescription>
+          <CardTitle className="text-2xl">{data?.title}</CardTitle>
+          <CardDescription>{data?.description}</CardDescription>
         </CardHeader>
       </Card>
 
@@ -145,7 +143,6 @@ export default function EventDetailsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-            
               <ReactQuill
                 value={emailContent}
                 onChange={setEmailContent}
@@ -175,7 +172,7 @@ export default function EventDetailsPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="space-y-2 max-h-96 overflow-y-auto">
-              {mockJudges.map((judge) => (
+              {judges?.map((judge) => (
                 <label
                   key={judge.id}
                   className="flex items-center gap-3 p-2 rounded-md hover:bg-muted cursor-pointer transition-colors"
@@ -187,9 +184,14 @@ export default function EventDetailsPage() {
                     className="w-4 h-4"
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">{judge.name}</p>
-                    <p className="text-xs text-muted-foreground truncate">
-                      {judge.expertise}
+                    <p className="text-sm font-medium truncate">
+                      {judge.fullName}
+                    </p>
+                    <p
+                      className="text-xs text-muted-foreground truncate"
+                      title={`${judge.title} at ${judge.organization}`}
+                    >
+                      {judge.title} at {judge.organization}
                     </p>
                   </div>
                 </label>
