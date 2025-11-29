@@ -155,5 +155,16 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+
+  // Generic N8n workflow trigger
+  triggerWorkflow: (payload: {
+    eventId: string;
+    type?: string;
+    payload?: any;
+  }) =>
+    apiRequest<any>('/n8n/workflow-trigger', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 };
 
