@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -24,7 +24,7 @@ export default function EventsPage() {
       try {
         const { api } = await import("@/lib/api-client");
         const response = await api.getEvents();
-        
+
         if (response.success) {
           setEvents(response.data || []);
         } else {
@@ -45,7 +45,7 @@ export default function EventsPage() {
     try {
       const { api } = await import("@/lib/api-client");
       const response = await api.getEvents();
-      
+
       if (response.success) {
         setEvents(response.data || []);
       }
@@ -98,9 +98,9 @@ export default function EventsPage() {
                 <div>
                   <p className="text-sm text-muted-foreground">Created</p>
                   <p className="font-medium">
-                    {event.createdAt 
+                    {event.createdAt
                       ? new Date(event.createdAt).toLocaleDateString()
-                      : 'N/A'}
+                      : "N/A"}
                   </p>
                 </div>
                 <div>
@@ -149,8 +149,8 @@ export default function EventsPage() {
           </CardContent>
         </Card>
       ) : null}
-      <AddEventDialog 
-        isOpen={isOpen} 
+      <AddEventDialog
+        isOpen={isOpen}
         setIsOpen={(open: boolean) => {
           setIsOpen(open);
           if (!open) {
