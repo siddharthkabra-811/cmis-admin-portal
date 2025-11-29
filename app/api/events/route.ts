@@ -4,6 +4,7 @@ import {
   verifyAuth,
 } from "@/lib/auth";
 import { eventDb } from "@/lib/db";
+import { uploadEventFile } from "@/lib/s3";
 import { NextRequest } from "next/server";
 
 // GET /api/events - Get all events
@@ -32,8 +33,34 @@ export async function POST(request: NextRequest) {
       return createErrorResponse(auth.error || "Unauthorized", 401);
     }
 
-    const body = await request.json();
-    const { title, description, pdfUrl } = body;
+    const contentType = request.headers.get("content-type") || "";
+    let title: string | null = null;
+    let description: string | null = null;
+    let pdfUrl: string | undefined;
+    let fileKey: string | undefined;
+
+    if (contentType.includes("multipart/form-data")) {
+      const formData = await request.formData();
+      title = (formData.get("title") as string) || null;
+      description = (formData.get("description") as string) || null;
+      const file = formData.get("pdfFile") as File | null;
+
+      if (file) {
+        const uploadResult = await uploadEventFile({
+          file,
+          originalName: file.name,
+          eventTitle: title || "event",
+          contentType: file.type || "application/pdf",
+        });
+        fileKey = uploadResult.key;
+        pdfUrl = uploadResult.url;
+      }
+    } else {
+      const body = await request.json();
+      title = body.title;
+      description = body.description;
+      pdfUrl = body.pdfUrl;
+    }
 
     // Validate input
     if (!title || !description) {
@@ -45,6 +72,7 @@ export async function POST(request: NextRequest) {
       title,
       description,
       pdfUrl: pdfUrl || undefined,
+      fileKey: fileKey || undefined,
       createdBy: auth.payload?.userId,
     });
 

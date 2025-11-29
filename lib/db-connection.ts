@@ -81,6 +81,12 @@ export async function initializeDatabase() {
     `);
     console.log('✅ Events table created/verified');
 
+    // Ensure file_key column exists on events table for S3 object keys
+    await query(`
+      ALTER TABLE public.events
+      ADD COLUMN IF NOT EXISTS file_key VARCHAR(1000)
+    `);
+
     // Create judges table with explicit schema reference
     await query(`
       CREATE TABLE IF NOT EXISTS public.judges (

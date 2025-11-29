@@ -14,6 +14,7 @@ export interface Event {
   title: string;
   description: string;
   pdfUrl?: string;
+  fileKey?: string;
   createdAt: Date;
   updatedAt: Date;
   createdBy?: string;
