@@ -14,14 +14,11 @@ const pool = new Pool({
   connectionTimeoutMillis: 2000,
 });
 
-// Test the connection
-pool.on('connect', () => {
-  console.log('✅ Connected to PostgreSQL database');
-});
-
+// Handle pool errors gracefully (don't crash the server)
 pool.on('error', (err) => {
-  console.error('❌ Unexpected error on idle client', err);
-  process.exit(-1);
+  console.error('❌ Database pool error:', err);
+  // Don't call process.exit() - let the application handle errors gracefully
+  // The pool will automatically try to reconnect
 });
 
 // Helper function to execute queries
@@ -69,46 +66,54 @@ export async function initializeDatabase() {
     // Create events table with explicit schema reference
     await query(`
       CREATE TABLE IF NOT EXISTS public.events (
-        id SERIAL PRIMARY KEY,
+        event_id SERIAL PRIMARY KEY,
         title VARCHAR(500) NOT NULL,
         description TEXT,
-        pdf_url VARCHAR(1000),
-        created_by INTEGER,
+        event_date DATE,
+        start_time TIME,
+        end_time TIME,
+        location_type VARCHAR(255),
+        file_name VARCHAR(1000),
+        event_summary TEXT,
+        event_embedding TEXT,
+        file_key VARCHAR(1000),
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        CONSTRAINT fk_event_user FOREIGN KEY (created_by) REFERENCES public.users(id)
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
     console.log('✅ Events table created/verified');
 
-    // Ensure file_key column exists on events table for S3 object keys
+    // Create external_stakeholders table
     await query(`
-      ALTER TABLE public.events
-      ADD COLUMN IF NOT EXISTS file_key VARCHAR(1000)
-    `);
-
-    // Create judges table with explicit schema reference
-    await query(`
-      CREATE TABLE IF NOT EXISTS public.judges (
-        id SERIAL PRIMARY KEY,
-        name VARCHAR(255) NOT NULL,
+      CREATE TABLE IF NOT EXISTS external_stakeholders (
+        es_id SERIAL PRIMARY KEY,
+        es_type VARCHAR(255) NOT NULL,
+        full_name VARCHAR(255) NOT NULL,
         email VARCHAR(255) NOT NULL,
-        event_id INTEGER,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        CONSTRAINT fk_judge_event FOREIGN KEY (event_id) REFERENCES public.events(id) ON DELETE CASCADE
+        phone VARCHAR(50),
+        organization VARCHAR(500),
+        title VARCHAR(255),
+        location VARCHAR(255),
+        graduation_year INTEGER,
+        linkedin_url VARCHAR(1000),
+        bio_text TEXT,
+        bio_embedding TEXT
       )
     `);
-    console.log('✅ Judges table created/verified');
+    console.log('✅ External stakeholders table created/verified');
 
     // Create indexes for better performance
     await query(`
       CREATE INDEX IF NOT EXISTS idx_users_username ON public.users(username)
     `);
     await query(`
-      CREATE INDEX IF NOT EXISTS idx_events_created_by ON public.events(created_by)
+      CREATE INDEX IF NOT EXISTS idx_events_event_date ON events(event_date)
     `);
     await query(`
-      CREATE INDEX IF NOT EXISTS idx_judges_event_id ON public.judges(event_id)
+      CREATE INDEX IF NOT EXISTS idx_external_stakeholders_es_type ON external_stakeholders(es_type)
+    `);
+    await query(`
+      CREATE INDEX IF NOT EXISTS idx_external_stakeholders_email ON external_stakeholders(email)
     `);
 
     // Check if admin user exists, if not create it

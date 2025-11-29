@@ -10,24 +10,39 @@ export interface User {
 }
 
 export interface Event {
-  id: string;
+  id: string; // Maps to event_id in database
   title: string;
   description: string;
-  pdfUrl?: string;
+  eventDate?: Date | string;
+  startTime?: string;
+  endTime?: string;
+  locationType?: string;
+  fileName?: string;
+  eventSummary?: string;
+  eventEmbedding?: string; // Could be JSON string or vector embedding
   fileKey?: string;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
   createdBy?: string;
 }
 
-export interface Judge {
-  id: string;
-  name: string;
+export interface ExternalStakeholder {
+  id: string; // Maps to es_id in database
+  esType: string;
+  fullName: string;
   email: string;
-  eventId: string;
-  eventDescription?: string;
-  createdAt?: Date;
+  phone?: string;
+  organization?: string;
+  title?: string;
+  location?: string;
+  graduationYear?: number;
+  linkedinUrl?: string;
+  bioText?: string;
+  bioEmbedding?: string; // Could be JSON string or vector embedding
 }
+
+// Keep Judge as alias for backward compatibility if needed
+export type Judge = ExternalStakeholder;
 
 export interface LoginRequest {
   username: string;

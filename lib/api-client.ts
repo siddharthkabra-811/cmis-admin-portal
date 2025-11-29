@@ -154,12 +154,11 @@ export const api = {
       })(),
     }),
 
-  // Judges
-  getJudges: (filters?: { eventId?: string; eventDescription?: string }) => {
+  // External Stakeholders (formerly Judges)
+  getJudges: (filters?: { id?: string; esType?: string }) => {
     const params = new URLSearchParams();
-    if (filters?.eventId) params.append("event_id", filters.eventId);
-    if (filters?.eventDescription)
-      params.append("event_description", filters.eventDescription);
+    if (filters?.id) params.append("id", filters.id);
+    if (filters?.esType) params.append("es_type", filters.esType);
 
     const query = params.toString();
     return apiRequest<any[]>(`/judges${query ? `?${query}` : ""}`);
