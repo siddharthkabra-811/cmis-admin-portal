@@ -207,4 +207,19 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+
+  // Event Judges
+  getEventJudges: (eventId: string) =>
+    apiRequest<any[]>(`/events/${eventId}/judges`),
+
+  associateJudgeWithEvent: (eventId: string, esId: string) =>
+    apiRequest<any>(`/events/${eventId}/judges`, {
+      method: 'POST',
+      body: JSON.stringify({ esId }),
+    }),
+
+  removeJudgeFromEvent: (eventId: string, esId: string) =>
+    apiRequest<any>(`/events/${eventId}/judges?esId=${esId}`, {
+      method: 'DELETE',
+    }),
 };

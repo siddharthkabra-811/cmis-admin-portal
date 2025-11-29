@@ -102,6 +102,20 @@ export async function initializeDatabase() {
     `);
     console.log('✅ External stakeholders table created/verified');
 
+    // Create event_judges junction table to link events with judges
+    await query(`
+      CREATE TABLE IF NOT EXISTS event_judges (
+        id SERIAL PRIMARY KEY,
+        event_id INTEGER NOT NULL,
+        es_id INTEGER NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(event_id, es_id),
+        CONSTRAINT fk_event_judge_event FOREIGN KEY (event_id) REFERENCES events(event_id) ON DELETE CASCADE,
+        CONSTRAINT fk_event_judge_stakeholder FOREIGN KEY (es_id) REFERENCES external_stakeholders(es_id) ON DELETE CASCADE
+      )
+    `);
+    console.log('✅ Event-judges junction table created/verified');
+
     // Create indexes for better performance
     await query(`
       CREATE INDEX IF NOT EXISTS idx_users_username ON public.users(username)
@@ -114,6 +128,12 @@ export async function initializeDatabase() {
     `);
     await query(`
       CREATE INDEX IF NOT EXISTS idx_external_stakeholders_email ON external_stakeholders(email)
+    `);
+    await query(`
+      CREATE INDEX IF NOT EXISTS idx_event_judges_event_id ON event_judges(event_id)
+    `);
+    await query(`
+      CREATE INDEX IF NOT EXISTS idx_event_judges_es_id ON event_judges(es_id)
     `);
 
     // Check if admin user exists, if not create it
