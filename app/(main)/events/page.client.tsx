@@ -43,11 +43,10 @@ export function AddEventDialog({
       // Import API client
       const { api } = await import("@/lib/api-client");
       
-      // TODO: Handle PDF file upload (would need separate upload endpoint or FormData)
       const response = await api.createEvent({
         title: title.trim(),
         description: description.trim(),
-        // pdfUrl: pdfFile ? await uploadPdf(pdfFile) : undefined,
+        pdfFile,
       });
 
       if (response.success) {

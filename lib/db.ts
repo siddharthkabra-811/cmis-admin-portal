@@ -86,7 +86,7 @@ export const eventDb = {
   findAll: async (): Promise<Event[]> => {
     try {
       const result = await query(
-        'SELECT id, title, description, pdf_url, created_by, created_at, updated_at FROM events ORDER BY created_at DESC'
+        'SELECT id, title, description, pdf_url, file_key, created_by, created_at, updated_at FROM events ORDER BY created_at DESC'
       );
       
       return result.rows.map(row => ({
@@ -94,6 +94,7 @@ export const eventDb = {
         title: row.title,
         description: row.description || '',
         pdfUrl: row.pdf_url || undefined,
+        fileKey: row.file_key || undefined,
         createdBy: row.created_by?.toString(),
         createdAt: row.created_at,
         updatedAt: row.updated_at,
@@ -107,7 +108,7 @@ export const eventDb = {
   findById: async (id: string): Promise<Event | null> => {
     try {
       const result = await query(
-        'SELECT id, title, description, pdf_url, created_by, created_at, updated_at FROM events WHERE id = $1',
+        'SELECT id, title, description, pdf_url, file_key, created_by, created_at, updated_at FROM events WHERE id = $1',
         [id]
       );
       
@@ -119,6 +120,7 @@ export const eventDb = {
         title: row.title,
         description: row.description || '',
         pdfUrl: row.pdf_url || undefined,
+        fileKey: row.file_key || undefined,
         createdBy: row.created_by?.toString(),
         createdAt: row.created_at,
         updatedAt: row.updated_at,
@@ -132,11 +134,12 @@ export const eventDb = {
   create: async (event: Omit<Event, 'id' | 'createdAt' | 'updatedAt'>): Promise<Event> => {
     try {
       const result = await query(
-        'INSERT INTO events (title, description, pdf_url, created_by) VALUES ($1, $2, $3, $4) RETURNING id, title, description, pdf_url, created_by, created_at, updated_at',
+        'INSERT INTO events (title, description, pdf_url, file_key, created_by) VALUES ($1, $2, $3, $4, $5) RETURNING id, title, description, pdf_url, file_key, created_by, created_at, updated_at',
         [
           event.title,
           event.description,
           event.pdfUrl || null,
+          event.fileKey || null,
           event.createdBy ? parseInt(event.createdBy) : null,
         ]
       );
@@ -147,6 +150,7 @@ export const eventDb = {
         title: row.title,
         description: row.description || '',
         pdfUrl: row.pdf_url || undefined,
+        fileKey: row.file_key || undefined,
         createdBy: row.created_by?.toString(),
         createdAt: row.created_at,
         updatedAt: row.updated_at,
@@ -175,12 +179,16 @@ export const eventDb = {
         updateFields.push(`pdf_url = $${paramCount++}`);
         values.push(updates.pdfUrl);
       }
+      if (updates.fileKey !== undefined) {
+        updateFields.push(`file_key = $${paramCount++}`);
+        values.push(updates.fileKey);
+      }
       
       updateFields.push(`updated_at = CURRENT_TIMESTAMP`);
       values.push(id);
       
       const result = await query(
-        `UPDATE events SET ${updateFields.join(', ')} WHERE id = $${paramCount} RETURNING id, title, description, pdf_url, created_by, created_at, updated_at`,
+        `UPDATE events SET ${updateFields.join(', ')} WHERE id = $${paramCount} RETURNING id, title, description, pdf_url, file_key, created_by, created_at, updated_at`,
         values
       );
       
@@ -192,6 +200,7 @@ export const eventDb = {
         title: row.title,
         description: row.description || '',
         pdfUrl: row.pdf_url || undefined,
+        fileKey: row.file_key || undefined,
         createdBy: row.created_by?.toString(),
         createdAt: row.created_at,
         updatedAt: row.updated_at,
