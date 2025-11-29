@@ -1,6 +1,6 @@
 // API client utility for making authenticated requests
 
-const API_BASE_URL = '/api';
+const API_BASE_URL = "/api";
 
 export interface ApiError {
   success: false;
@@ -19,13 +19,12 @@ export type ApiResponse<T> = ApiSuccess<T> | ApiError;
  * Get the JWT token from localStorage
  */
 function getToken(): string | null {
-  if (typeof window === 'undefined') return null;
-  const auth = localStorage.getItem('cmis_auth');
+  if (typeof window === "undefined") return null;
+  const auth = localStorage.getItem("token");
   if (!auth) return null;
-  
+
   try {
-    const parsed = JSON.parse(auth);
-    return parsed.token || null;
+    return auth || null;
   } catch {
     return null;
   }
@@ -35,20 +34,23 @@ function getToken(): string | null {
  * Store the JWT token in localStorage
  */
 export function setToken(token: string, user: any): void {
-  if (typeof window === 'undefined') return;
-  localStorage.setItem('cmis_auth', JSON.stringify({
-    token,
-    user,
-    timestamp: Date.now(),
-  }));
+  if (typeof window === "undefined") return;
+  localStorage.setItem(
+    "token",
+    JSON.stringify({
+      token,
+      user,
+      timestamp: Date.now(),
+    })
+  );
 }
 
 /**
  * Remove the token from localStorage
  */
 export function removeToken(): void {
-  if (typeof window === 'undefined') return;
-  localStorage.removeItem('cmis_auth');
+  if (typeof window === "undefined") return;
+  localStorage.removeItem("token");
 }
 
 /**
@@ -59,15 +61,21 @@ async function apiRequest<T>(
   options: RequestInit = {}
 ): Promise<ApiResponse<T>> {
   const token = getToken();
-  
-  const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-    ...options.headers,
-  };
+
+  const headers = new Headers({
+    "Content-Type": "application/json",
+  });
+
+  if (options.headers) {
+    const optionHeaders = new Headers(options.headers);
+    optionHeaders.forEach((value, key) => {
+      headers.set(key, value);
+    });
+  }
 
   // Add authorization header if token exists
   if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
+    headers.set("Authorization", `Bearer ${token}`);
   }
 
   try {
@@ -81,17 +89,17 @@ async function apiRequest<T>(
     // If unauthorized, clear token and redirect to login
     if (response.status === 401) {
       removeToken();
-      if (typeof window !== 'undefined') {
-        window.location.href = '/';
+      if (typeof window !== "undefined") {
+        window.location.href = "/";
       }
     }
 
     return data;
   } catch (error) {
-    console.error('API request error:', error);
+    console.error("API request error:", error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Network error',
+      error: error instanceof Error ? error.message : "Network error",
     };
   }
 }
@@ -106,8 +114,8 @@ export const api = {
       token: string;
       user: any;
       expiresIn: number;
-    }>('/auth/login', {
-      method: 'POST',
+    }>("/auth/login", {
+      method: "POST",
       body: JSON.stringify({ username, password }),
     });
 
@@ -123,24 +131,29 @@ export const api = {
   },
 
   // Events
-  getEvents: () => apiRequest<any[]>('/events'),
-  
+  getEvents: () => apiRequest<any[]>("/events"),
+
   getEventById: (id: string) => apiRequest<any>(`/events/${id}`),
-  
-  createEvent: (event: { title: string; description: string; pdfUrl?: string }) =>
-    apiRequest<any>('/events', {
-      method: 'POST',
+
+  createEvent: (event: {
+    title: string;
+    description: string;
+    pdfUrl?: string;
+  }) =>
+    apiRequest<any>("/events", {
+      method: "POST",
       body: JSON.stringify(event),
     }),
 
   // Judges
   getJudges: (filters?: { eventId?: string; eventDescription?: string }) => {
     const params = new URLSearchParams();
-    if (filters?.eventId) params.append('event_id', filters.eventId);
-    if (filters?.eventDescription) params.append('event_description', filters.eventDescription);
-    
+    if (filters?.eventId) params.append("event_id", filters.eventId);
+    if (filters?.eventDescription)
+      params.append("event_description", filters.eventDescription);
+
     const query = params.toString();
-    return apiRequest<any[]>(`/judges${query ? `?${query}` : ''}`);
+    return apiRequest<any[]>(`/judges${query ? `?${query}` : ""}`);
   },
 
   // N8n
@@ -151,9 +164,8 @@ export const api = {
     subject?: string;
     template?: string;
   }) =>
-    apiRequest<any>('/n8n/email-trigger', {
-      method: 'POST',
+    apiRequest<any>("/n8n/email-trigger", {
+      method: "POST",
       body: JSON.stringify(payload),
     }),
 };
-
