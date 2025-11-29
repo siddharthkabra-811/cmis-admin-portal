@@ -184,6 +184,32 @@ export const api = {
     return apiRequest<any[]>(`/judges${query ? `?${query}` : ""}`);
   },
 
+  getJudgeById: (id: string) =>
+    apiRequest<any>(`/judges/${id}`),
+
+  updateJudge: (id: string, judge: {
+    esType?: string;
+    fullName?: string;
+    email?: string;
+    phone?: string;
+    organization?: string;
+    title?: string;
+    location?: string;
+    graduationYear?: number;
+    linkedinUrl?: string;
+    bioText?: string;
+    bioEmbedding?: string;
+  }) =>
+    apiRequest<any>(`/judges/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(judge),
+    }),
+
+  deleteJudge: (id: string) =>
+    apiRequest<any>(`/judges/${id}`, {
+      method: 'DELETE',
+    }),
+
   // N8n
   triggerEmail: (payload: {
     eventId: string;
@@ -221,5 +247,25 @@ export const api = {
   removeJudgeFromEvent: (eventId: string, esId: string) =>
     apiRequest<any>(`/events/${eventId}/judges?esId=${esId}`, {
       method: 'DELETE',
+    }),
+
+  // Outreach Emails
+  getOutreachEmailsByEvent: (eventId: string) =>
+    apiRequest<any[]>(`/outreach-emails?event_id=${eventId}`),
+
+  getOutreachEmailsByStakeholder: (esId: string) =>
+    apiRequest<any[]>(`/outreach-emails?es_id=${esId}`),
+
+  createOutreachEmail: (email: {
+    eventId: string;
+    esId: string;
+    subject?: string;
+    body?: string;
+    status?: string;
+    scheduledSendAt?: string;
+  }) =>
+    apiRequest<any>('/outreach-emails', {
+      method: 'POST',
+      body: JSON.stringify(email),
     }),
 };

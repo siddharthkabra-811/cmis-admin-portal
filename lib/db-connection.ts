@@ -116,6 +116,27 @@ export async function initializeDatabase() {
     `);
     console.log('✅ Event-judges junction table created/verified');
 
+    // Create outreach_emails table
+    await query(`
+      CREATE TABLE IF NOT EXISTS outreach_emails (
+        outreach_id SERIAL PRIMARY KEY,
+        event_id INTEGER NOT NULL,
+        es_id INTEGER NOT NULL,
+        subject VARCHAR(500),
+        body TEXT,
+        status VARCHAR(50) DEFAULT 'draft',
+        scheduled_send_at TIMESTAMP,
+        sent_at TIMESTAMP,
+        created_by INTEGER,
+        updated_by INTEGER,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT fk_outreach_event FOREIGN KEY (event_id) REFERENCES events(event_id) ON DELETE CASCADE,
+        CONSTRAINT fk_outreach_stakeholder FOREIGN KEY (es_id) REFERENCES external_stakeholders(es_id) ON DELETE CASCADE
+      )
+    `);
+    console.log('✅ Outreach emails table created/verified');
+
     // Create indexes for better performance
     await query(`
       CREATE INDEX IF NOT EXISTS idx_users_username ON public.users(username)
@@ -134,6 +155,15 @@ export async function initializeDatabase() {
     `);
     await query(`
       CREATE INDEX IF NOT EXISTS idx_event_judges_es_id ON event_judges(es_id)
+    `);
+    await query(`
+      CREATE INDEX IF NOT EXISTS idx_outreach_emails_event_id ON outreach_emails(event_id)
+    `);
+    await query(`
+      CREATE INDEX IF NOT EXISTS idx_outreach_emails_es_id ON outreach_emails(es_id)
+    `);
+    await query(`
+      CREATE INDEX IF NOT EXISTS idx_outreach_emails_status ON outreach_emails(status)
     `);
 
     // Check if admin user exists, if not create it
