@@ -9,20 +9,22 @@ import { TopHeader } from "@/components/top-header";
 
 export default function DashboardLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
-    const auth = localStorage.getItem("token");
+    const auth = localStorage.getItem("cmis_auth");
     if (!auth) {
       router.push("/");
     } else {
       try {
-        if (auth) {
+        const parsed = JSON.parse(auth);
+        // Check if token exists (new format) or just username (old format)
+        if (parsed.token || parsed.username) {
           setIsAuthenticated(true);
           setLoading(false);
         } else {
