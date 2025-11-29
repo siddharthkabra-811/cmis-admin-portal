@@ -136,6 +136,10 @@ export const api = {
     title: string;
     description: string;
     pdfFile?: File | null;
+    eventDate?: string;
+    locationType?: string;
+    startTime?: string;
+    endTime?: string;
   }) =>
     apiRequest<any>("/events", {
       method: "POST",
@@ -145,11 +149,27 @@ export const api = {
           formData.append("title", event.title);
           formData.append("description", event.description);
           formData.append("pdfFile", event.pdfFile);
+          if (event.eventDate) {
+            formData.append("eventDate", event.eventDate);
+          }
+          if (event.locationType) {
+            formData.append("locationType", event.locationType);
+          }
+          if (event.startTime) {
+            formData.append("startTime", event.startTime);
+          }
+          if (event.endTime) {
+            formData.append("endTime", event.endTime);
+          }
           return formData;
         }
         return JSON.stringify({
           title: event.title,
           description: event.description,
+          eventDate: event.eventDate,
+          locationType: event.locationType,
+          startTime: event.startTime,
+          endTime: event.endTime,
         });
       })(),
     }),
