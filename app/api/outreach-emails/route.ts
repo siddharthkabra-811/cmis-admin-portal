@@ -22,7 +22,33 @@ export async function GET(request: NextRequest) {
     let result;
     let message = '';
 
-    if (eventId) {
+    if (eventId && esId) {
+      // Get outreach email details with stakeholder info filtered by both event_id and es_id
+      result = await query(
+        `SELECT 
+          oe.outreach_id,
+          oe.event_id,
+          oe.es_id,
+          oe.subject,
+          oe.body,
+          oe.status,
+          oe.scheduled_send_at,
+          oe.sent_at,
+          oe.created_by,
+          oe.updated_by,
+          oe.created_at,
+          oe.updated_at,
+          es.full_name,
+          es.email,
+          es.phone
+        FROM outreach_emails oe
+        INNER JOIN external_stakeholders es ON oe.es_id = es.es_id
+        WHERE oe.event_id = $1 AND oe.es_id = $2
+        ORDER BY oe.created_at DESC`,
+        [eventId, esId]
+      );
+      message = `Found ${result.rows.length} outreach email(s) for this event and stakeholder`;
+    } else if (eventId) {
       // Get all outreach emails for a specific event
       result = await query(
         `SELECT 
@@ -45,7 +71,7 @@ export async function GET(request: NextRequest) {
       );
       message = `Found ${result.rows.length} outreach email(s) for this event`;
     } else if (esId) {
-      // Get outreach email details with stakeholder info
+      // Get outreach email details with stakeholder info (all events for this stakeholder)
       result = await query(
         `SELECT 
           oe.outreach_id,
@@ -85,8 +111,8 @@ export async function GET(request: NextRequest) {
       updatedBy: row.updated_by?.toString() || undefined,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
-      // Include stakeholder details if es_id query was used
-      ...(esId && {
+      // Include stakeholder details if es_id query was used (either alone or with event_id)
+      ...(esId && row.full_name && {
         fullName: row.full_name,
         email: row.email,
         phone: row.phone || undefined,

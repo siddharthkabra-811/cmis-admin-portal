@@ -256,6 +256,9 @@ export const api = {
   getOutreachEmailsByStakeholder: (esId: string) =>
     apiRequest<any[]>(`/outreach-emails?es_id=${esId}`),
 
+  getOutreachEmailsByEventAndStakeholder: (eventId: string, esId: string) =>
+    apiRequest<any[]>(`/outreach-emails?event_id=${eventId}&es_id=${esId}`),
+
   createOutreachEmail: (email: {
     eventId: string;
     esId: string;
