@@ -36,13 +36,27 @@ export async function POST(request: NextRequest) {
     const contentType = request.headers.get("content-type") || "";
     let title: string | null = null;
     let description: string | null = null;
-    let pdfUrl: string | undefined;
+    let eventDate: string | undefined;
+    let startTime: string | undefined;
+    let endTime: string | undefined;
+    let locationType: string | undefined;
+    let fileName: string | undefined;
+    let eventSummary: string | undefined;
+    let eventEmbedding: string | undefined;
     let fileKey: string | undefined;
+    let pdfUrl: string | undefined; // For backward compatibility
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await request.formData();
       title = (formData.get("title") as string) || null;
       description = (formData.get("description") as string) || null;
+      eventDate = (formData.get("eventDate") as string) || undefined;
+      startTime = (formData.get("startTime") as string) || undefined;
+      endTime = (formData.get("endTime") as string) || undefined;
+      locationType = (formData.get("locationType") as string) || undefined;
+      fileName = (formData.get("fileName") as string) || undefined;
+      eventSummary = (formData.get("eventSummary") as string) || undefined;
+      eventEmbedding = (formData.get("eventEmbedding") as string) || undefined;
       const file = formData.get("pdfFile") as File | null;
 
       if (file) {
@@ -54,12 +68,24 @@ export async function POST(request: NextRequest) {
         });
         fileKey = uploadResult.key;
         pdfUrl = uploadResult.url;
+        // Use file name if not provided
+        if (!fileName) {
+          fileName = file.name;
+        }
       }
     } else {
       const body = await request.json();
       title = body.title;
       description = body.description;
-      pdfUrl = body.pdfUrl;
+      eventDate = body.eventDate;
+      startTime = body.startTime;
+      endTime = body.endTime;
+      locationType = body.locationType;
+      fileName = body.fileName;
+      eventSummary = body.eventSummary;
+      eventEmbedding = body.eventEmbedding;
+      fileKey = body.fileKey;
+      pdfUrl = body.pdfUrl; // For backward compatibility
     }
 
     // Validate input
@@ -71,7 +97,13 @@ export async function POST(request: NextRequest) {
     const newEvent = await eventDb.create({
       title,
       description,
-      pdfUrl: pdfUrl || undefined,
+      eventDate: eventDate || undefined,
+      startTime: startTime || undefined,
+      endTime: endTime || undefined,
+      locationType: locationType || undefined,
+      fileName: fileName || undefined,
+      eventSummary: eventSummary || undefined,
+      eventEmbedding: eventEmbedding || undefined,
       fileKey: fileKey || undefined,
       createdBy: auth.payload?.userId,
     });

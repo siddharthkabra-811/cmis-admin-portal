@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import DashboardLayout from "@/components/dashboard-layout";
+import Providers from "@/providers/QuertClientProvider";
 
 // const _geist = Geist({ subsets: ["latin"] });
 // const _geistMono = Geist_Mono({ subsets: ["latin"] });
@@ -27,7 +28,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`font-sans antialiased`}>
         {/* <DashboardLayout>{children}</DashboardLayout> */}
-        {children}
+        <Providers>{children}</Providers>
         <Analytics />
       </body>
     </html>

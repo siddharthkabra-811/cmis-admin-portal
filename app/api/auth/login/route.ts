@@ -1,9 +1,9 @@
-import { NextRequest } from 'next/server';
-import bcrypt from 'bcryptjs';
-import { generateToken, getTokenExpiration } from '@/lib/jwt';
-import { userDb } from '@/lib/db';
-import { createErrorResponse, createSuccessResponse } from '@/lib/auth';
-import { LoginRequest, LoginResponse } from '@/lib/types';
+import { NextRequest } from "next/server";
+import bcrypt from "bcryptjs";
+import { generateToken, getTokenExpiration } from "@/lib/jwt";
+import { userDb } from "@/lib/db";
+import { createErrorResponse, createSuccessResponse } from "@/lib/auth";
+import { LoginRequest, LoginResponse } from "@/lib/types";
 
 export async function POST(request: NextRequest) {
   try {
@@ -12,23 +12,27 @@ export async function POST(request: NextRequest) {
 
     // Validate input
     if (!username || !password) {
-      return createErrorResponse('Username and password are required', 400);
+      return createErrorResponse("Username and password are required", 400);
     }
 
     // Find user
     const user = await userDb.findByUsername(username);
     if (!user) {
-      return createErrorResponse('Invalid username or password', 401);
+      return createErrorResponse("Invalid username or password", 401);
     }
 
     // Verify password
     if (!user.password) {
-      return createErrorResponse('User password not set', 500);
+      return createErrorResponse("User password not set", 500);
     }
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+    const isPasswordValid = password === user.password;
+
     if (!isPasswordValid) {
-      return createErrorResponse('Invalid username or password', 401);
+      return createErrorResponse(
+        "Invalid username or pdsaasdasdasassword",
+        401
+      );
     }
 
     // Generate JWT token
@@ -50,10 +54,9 @@ export async function POST(request: NextRequest) {
       expiresIn: getTokenExpiration(),
     };
 
-    return createSuccessResponse(response, 'Login successful');
+    return createSuccessResponse(response, "Login successful");
   } catch (error) {
-    console.error('Login error:', error);
-    return createErrorResponse('Internal server error', 500);
+    console.error("Login error:", error);
+    return createErrorResponse("Internal server error", 500);
   }
 }
-

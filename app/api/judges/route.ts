@@ -1,9 +1,9 @@
 import { NextRequest } from 'next/server';
 import { verifyAuth, createErrorResponse, createSuccessResponse } from '@/lib/auth';
-import { judgeDb, eventDb } from '@/lib/db';
-import { Judge } from '@/lib/types';
+import { judgeDb } from '@/lib/db';
+import { ExternalStakeholder } from '@/lib/types';
 
-// GET /api/judges - Get judges (optionally filtered by event description)
+// GET /api/judges - Get external stakeholders (optionally filtered by type)
 export async function GET(request: NextRequest) {
   try {
     // Verify authentication
@@ -13,80 +13,33 @@ export async function GET(request: NextRequest) {
     }
 
     const { searchParams } = new URL(request.url);
-    const eventDescription = searchParams.get('event_description');
-    const eventId = searchParams.get('event_id');
+    const esType = searchParams.get('es_type');
+    const id = searchParams.get('id');
 
-    let judges: Judge[] = [];
+    let stakeholders: ExternalStakeholder[] = [];
 
-    if (eventId) {
-      // Get judges for a specific event
-      judges = await judgeDb.findByEventId(eventId);
-      
-      // If event description filter is provided, filter by it
-      if (eventDescription) {
-        const event = await eventDb.findById(eventId);
-        if (event && event.description.toLowerCase().includes(eventDescription.toLowerCase())) {
-          // Add event description to each judge
-          judges = judges.map(judge => ({
-            ...judge,
-            eventDescription: event.description,
-          }));
-        } else {
-          // Event description doesn't match, return empty
-          judges = [];
-        }
-      } else {
-        // Add event description to each judge
-        const event = await eventDb.findById(eventId);
-        if (event) {
-          judges = judges.map(judge => ({
-            ...judge,
-            eventDescription: event.description,
-          }));
-        }
+    if (id) {
+      // Get specific stakeholder by ID
+      const stakeholder = await judgeDb.findById(id);
+      if (stakeholder) {
+        stakeholders = [stakeholder];
       }
-    } else if (eventDescription) {
-      // Get all judges and filter by event description
-      const allJudges = await judgeDb.findAll();
-      const allEvents = await eventDb.findAll();
-      
-      // Filter events by description
-      const matchingEvents = allEvents.filter(event =>
-        event.description.toLowerCase().includes(eventDescription.toLowerCase())
-      );
-      
-      // Get judges for matching events
-      judges = allJudges
-        .filter(judge => matchingEvents.some(event => event.id === judge.eventId))
-        .map(judge => {
-          const event = matchingEvents.find(e => e.id === judge.eventId);
-          return {
-            ...judge,
-            eventDescription: event?.description,
-          };
-        });
+    } else if (esType) {
+      // Get stakeholders filtered by type
+      stakeholders = await judgeDb.findByType(esType);
     } else {
-      // Get all judges with event descriptions
-      const allJudges = await judgeDb.findAll();
-      const allEvents = await eventDb.findAll();
-      
-      judges = allJudges.map(judge => {
-        const event = allEvents.find(e => e.id === judge.eventId);
-        return {
-          ...judge,
-          eventDescription: event?.description,
-        };
-      });
+      // Get all stakeholders
+      stakeholders = await judgeDb.findAll();
     }
 
-    return createSuccessResponse(judges, 'Judges retrieved successfully');
+    return createSuccessResponse(stakeholders, 'External stakeholders retrieved successfully');
   } catch (error) {
-    console.error('Get judges error:', error);
+    console.error('Get external stakeholders error:', error);
     return createErrorResponse('Internal server error', 500);
   }
 }
 
-// POST /api/judges - Create a new judge
+// POST /api/judges - Create a new external stakeholder
 export async function POST(request: NextRequest) {
   try {
     // Verify authentication
@@ -96,30 +49,31 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { name, email, eventId } = body;
+    const { esType, fullName, email, phone, organization, title, location, graduationYear, linkedinUrl, bioText, bioEmbedding } = body;
 
     // Validate input
-    if (!name || !email || !eventId) {
-      return createErrorResponse('Name, email, and eventId are required', 400);
+    if (!esType || !fullName || !email) {
+      return createErrorResponse('esType, fullName, and email are required', 400);
     }
 
-    // Verify event exists
-    const event = await eventDb.findById(eventId);
-    if (!event) {
-      return createErrorResponse('Event not found', 404);
-    }
-
-    // Create judge
-    const newJudge = await judgeDb.create({
-      name,
+    // Create external stakeholder
+    const newStakeholder = await judgeDb.create({
+      esType,
+      fullName,
       email,
-      eventId,
-      eventDescription: event.description,
+      phone,
+      organization,
+      title,
+      location,
+      graduationYear,
+      linkedinUrl,
+      bioText,
+      bioEmbedding,
     });
 
-    return createSuccessResponse(newJudge, 'Judge created successfully', 201);
+    return createSuccessResponse(newStakeholder, 'External stakeholder created successfully', 201);
   } catch (error) {
-    console.error('Create judge error:', error);
+    console.error('Create external stakeholder error:', error);
     return createErrorResponse('Internal server error', 500);
   }
 }

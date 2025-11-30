@@ -136,6 +136,10 @@ export const api = {
     title: string;
     description: string;
     pdfFile?: File | null;
+    eventDate?: string;
+    locationType?: string;
+    startTime?: string;
+    endTime?: string;
   }) =>
     apiRequest<any>("/events", {
       method: "POST",
@@ -145,25 +149,66 @@ export const api = {
           formData.append("title", event.title);
           formData.append("description", event.description);
           formData.append("pdfFile", event.pdfFile);
+          if (event.eventDate) {
+            formData.append("eventDate", event.eventDate);
+          }
+          if (event.locationType) {
+            formData.append("locationType", event.locationType);
+          }
+          if (event.startTime) {
+            formData.append("startTime", event.startTime);
+          }
+          if (event.endTime) {
+            formData.append("endTime", event.endTime);
+          }
           return formData;
         }
         return JSON.stringify({
           title: event.title,
           description: event.description,
+          eventDate: event.eventDate,
+          locationType: event.locationType,
+          startTime: event.startTime,
+          endTime: event.endTime,
         });
       })(),
     }),
 
-  // Judges
-  getJudges: (filters?: { eventId?: string; eventDescription?: string }) => {
+  // External Stakeholders (formerly Judges)
+  getJudges: (filters?: { id?: string; esType?: string }) => {
     const params = new URLSearchParams();
-    if (filters?.eventId) params.append("event_id", filters.eventId);
-    if (filters?.eventDescription)
-      params.append("event_description", filters.eventDescription);
+    if (filters?.id) params.append("id", filters.id);
+    if (filters?.esType) params.append("es_type", filters.esType);
 
     const query = params.toString();
     return apiRequest<any[]>(`/judges${query ? `?${query}` : ""}`);
   },
+
+  getJudgeById: (id: string) =>
+    apiRequest<any>(`/judges/${id}`),
+
+  updateJudge: (id: string, judge: {
+    esType?: string;
+    fullName?: string;
+    email?: string;
+    phone?: string;
+    organization?: string;
+    title?: string;
+    location?: string;
+    graduationYear?: number;
+    linkedinUrl?: string;
+    bioText?: string;
+    bioEmbedding?: string;
+  }) =>
+    apiRequest<any>(`/judges/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(judge),
+    }),
+
+  deleteJudge: (id: string) =>
+    apiRequest<any>(`/judges/${id}`, {
+      method: 'DELETE',
+    }),
 
   // N8n
   triggerEmail: (payload: {
@@ -187,5 +232,60 @@ export const api = {
     apiRequest<any>('/n8n/workflow-trigger', {
       method: 'POST',
       body: JSON.stringify(payload),
+    }),
+
+  // Event Judges
+  getEventJudges: (eventId: string) =>
+    apiRequest<any[]>(`/events/${eventId}/judges`),
+
+  associateJudgeWithEvent: (eventId: string, esId: string) =>
+    apiRequest<any>(`/events/${eventId}/judges`, {
+      method: 'POST',
+      body: JSON.stringify({ esId }),
+    }),
+
+  removeJudgeFromEvent: (eventId: string, esId: string) =>
+    apiRequest<any>(`/events/${eventId}/judges?esId=${esId}`, {
+      method: 'DELETE',
+    }),
+
+  // Outreach Emails
+  getOutreachEmailsByEvent: (eventId: string) =>
+    apiRequest<any[]>(`/outreach-emails?event_id=${eventId}`),
+
+  getOutreachEmailsByStakeholder: (esId: string) =>
+    apiRequest<any[]>(`/outreach-emails?es_id=${esId}`),
+
+  getOutreachEmailsByEventAndStakeholder: (eventId: string, esId: string) =>
+    apiRequest<any[]>(`/outreach-emails?event_id=${eventId}&es_id=${esId}`),
+
+  getOutreachEmailById: (id: string) =>
+    apiRequest<any>(`/outreach-emails/${id}`),
+
+  createOutreachEmail: (email: {
+    eventId: string;
+    esId: string;
+    subject?: string;
+    body?: string;
+    status?: string;
+    scheduledSendAt?: string;
+  }) =>
+    apiRequest<any>('/outreach-emails', {
+      method: 'POST',
+      body: JSON.stringify(email),
+    }),
+
+  updateOutreachEmail: (id: string, updates: {
+    subject?: string;
+    body?: string;
+  }) =>
+    apiRequest<any>(`/outreach-emails/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(updates),
+    }),
+
+  deleteOutreachEmail: (id: string) =>
+    apiRequest<any>(`/outreach-emails/${id}`, {
+      method: 'DELETE',
     }),
 };
