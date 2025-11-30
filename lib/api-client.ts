@@ -259,6 +259,9 @@ export const api = {
   getOutreachEmailsByEventAndStakeholder: (eventId: string, esId: string) =>
     apiRequest<any[]>(`/outreach-emails?event_id=${eventId}&es_id=${esId}`),
 
+  getOutreachEmailById: (id: string) =>
+    apiRequest<any>(`/outreach-emails/${id}`),
+
   createOutreachEmail: (email: {
     eventId: string;
     esId: string;
@@ -270,5 +273,19 @@ export const api = {
     apiRequest<any>('/outreach-emails', {
       method: 'POST',
       body: JSON.stringify(email),
+    }),
+
+  updateOutreachEmail: (id: string, updates: {
+    subject?: string;
+    body?: string;
+  }) =>
+    apiRequest<any>(`/outreach-emails/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(updates),
+    }),
+
+  deleteOutreachEmail: (id: string) =>
+    apiRequest<any>(`/outreach-emails/${id}`, {
+      method: 'DELETE',
     }),
 };
