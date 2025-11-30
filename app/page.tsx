@@ -15,6 +15,7 @@ import { Lock, LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "@mantine/form";
+import { toast } from "sonner";
 
 export default function LoginPage() {
   const [error, setError] = useState("");
@@ -48,6 +49,9 @@ export default function LoginPage() {
       }
   
       localStorage.setItem("token", data?.data?.token ?? "");
+      toast.success("Welcome back!", {
+        description: "You have successfully logged in.",
+      });
       router.push("/dashboard");
     } catch (err: any) {
       const message =
@@ -55,6 +59,9 @@ export default function LoginPage() {
         err?.error ||
         "Unable to log in. Please try again in a moment.";
       setError(message);
+      toast.error("Login failed", {
+        description: message,
+      });
       setLoading(false);
     } finally {
       setLoading(false);
