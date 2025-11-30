@@ -54,30 +54,42 @@ export function AddEventDialog({
   });
   const { mutateAsync, isPending } = useMutation({
     mutationFn: async () => {
-      try {
-        // Import API client
-        const { api } = await import("@/lib/api-client");
+      const { api } = await import("@/lib/api-client");
 
-        const response = await api.createEvent({
-          title: form.values.title.trim(),
-          description: form.values.description.trim(),
-          pdfFile: selectedFile,
-          eventDate: form.values.eventDate
-            ? format(form.values.eventDate, "yyyy-MM-dd")
-            : undefined,
-          locationType: form.values.locationType || undefined,
-          startTime: form.values.startTime || undefined,
-          endTime: form.values.endTime || undefined,
-        });
+      const response = await api.createEvent({
+        title: form.values.title.trim(),
+        description: form.values.description.trim(),
+        pdfFile: selectedFile,
+        eventDate: form.values.eventDate
+          ? format(form.values.eventDate, "yyyy-MM-dd")
+          : undefined,
+        locationType: form.values.locationType || undefined,
+        startTime: form.values.startTime || undefined,
+        endTime: form.values.endTime || undefined,
+      });
 
-        if (response.success) {
-          form.reset();
-          setIsOpen(false);
-          router.replace("/events");
+      return response;
+    },
+    onSuccess: async (response) => {
+      if (response.success) {
+        form.reset();
+        setIsOpen(false);
+        router.replace("/events");
+        try {
+          const { api } = await import("@/lib/api-client");
+
+          await api.triggerWorkflow({
+            eventId: response?.data?.id,
+            type: "event_created",
+            payload: {},
+          });
+        } catch (error) {
+          console.log(error);
         }
-      } catch (error) {
-        console.error("Error creating event:", error);
       }
+    },
+    onError: (error) => {
+      console.error("Error creating event:", error);
     },
   });
 

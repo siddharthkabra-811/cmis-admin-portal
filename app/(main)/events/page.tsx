@@ -43,9 +43,6 @@ export default function EventsPage() {
     // setEvents(events.filter((event) => event.id !== id));
   };
 
-  // const formattedDateTime = data?.eventDate
-  // ?
-  // : null;
   return (
     <div className="p-8 space-y-6">
       {/* Header */}

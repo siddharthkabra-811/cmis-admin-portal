@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Get N8n webhook URL from environment variables
-    const n8nWebhookUrl = process.env.N8N_WEBHOOK_URL;
+    const n8nWebhookUrl = process.env.NEXT_PUBLIC_N8N_EMAIL_TRIGGER_WEBHOOK_URL;
     
     if (!n8nWebhookUrl) {
       return createErrorResponse('N8n webhook URL not configured', 500);

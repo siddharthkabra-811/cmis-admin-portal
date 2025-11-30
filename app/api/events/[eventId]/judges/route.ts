@@ -49,6 +49,7 @@ export async function GET(
       ORDER BY es.full_name ASC`,
       [eventId]
     );
+    console.log(result.rows,"dadas")
 
     const judges = result.rows.map((row) => ({
       id: row.es_id.toString(),

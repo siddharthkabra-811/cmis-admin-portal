@@ -51,14 +51,14 @@ export function TopHeader() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuItem className="gap-2">
+            {/* <DropdownMenuItem className="gap-2">
               <User className="h-4 w-4" />
               <span>Profile</span>
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
+            <DropdownMenuSeparator /> */}
             <DropdownMenuItem
               onClick={handleLogout}
-              className="gap-2 text-destructive"
+              className="gap-2 text-destructive cursor-pointer"
             >
               <LogOut className="h-4 w-4" />
               <span>Logout</span>

@@ -29,9 +29,9 @@ export async function POST(request: NextRequest) {
       return createErrorResponse('Event not found', 404);
     }
 
-    const n8nWebhookUrl = process.env.N8N_WORKFLOW_WEBHOOK_URL;
+    const n8nWebhookUrl = `${process.env.NEXT_PUBLIC_N8N_WEBHOOK_URL}`;
     if (!n8nWebhookUrl) {
-      return createErrorResponse('N8N_WORKFLOW_WEBHOOK_URL not configured', 500);
+      return createErrorResponse('NEXT_PUBLIC_N8N_WEBHOOK_URL not configured', 500);
     }
 
     const n8nPayload = {

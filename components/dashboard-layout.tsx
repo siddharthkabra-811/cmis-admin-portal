@@ -1,11 +1,9 @@
 "use client";
 
-import React from "react";
-
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Sidebar } from "@/components/sidebar";
 import { TopHeader } from "@/components/top-header";
+import { useRouter } from "next/navigation";
+import React, { useEffect, useState } from "react";
 
 export default function DashboardLayout({
   children,
