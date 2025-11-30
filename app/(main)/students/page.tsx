@@ -1,126 +1,234 @@
-"use client"
+"use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { Search, Download } from "lucide-react"
-import { useState } from "react"
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Search, Download, Eye, User, Building2 } from "lucide-react";
+import React, { useState } from "react";
+import Link from "next/link";
 
-const mockStudents = [
-  { id: 1, name: "Alex Johnson", email: "alex.j@tamu.edu", year: "Junior", major: "Computer Science", events: 5 },
-  { id: 2, name: "Sarah Smith", email: "sarah.s@tamu.edu", year: "Senior", major: "Data Science", events: 8 },
+interface Mentor {
+  id: number;
+  name: string;
+  company: string;
+  matchScore: number;
+}
+
+interface Student {
+  id: number;
+  name: string;
+  email: string;
+  year: string;
+  potentialMentors: Mentor[];
+}
+
+const mockStudents: Student[] = [
+  {
+    id: 1,
+    name: "Alex Johnson",
+    email: "alex.j@tamu.edu",
+    year: "Junior",
+    potentialMentors: [
+      {
+        id: 101,
+        name: "Dr. Sarah Williams",
+        company: "Google",
+        matchScore: 95,
+      },
+      { id: 102, name: "John Martinez", company: "Microsoft", matchScore: 88 },
+      { id: 103, name: "Emily Chen", company: "Amazon", matchScore: 82 },
+    ],
+  },
+  {
+    id: 2,
+    name: "Sarah Smith",
+    email: "sarah.s@tamu.edu",
+    year: "Senior",
+    potentialMentors: [
+      { id: 104, name: "Dr. Robert Brown", company: "Meta", matchScore: 92 },
+      { id: 105, name: "Jennifer Lee", company: "Netflix", matchScore: 87 },
+      { id: 106, name: "Michael Park", company: "Apple", matchScore: 85 },
+    ],
+  },
   {
     id: 3,
     name: "Michael Chen",
     email: "m.chen@tamu.edu",
     year: "Sophomore",
-    major: "Software Engineering",
-    events: 3,
+    potentialMentors: [
+      { id: 107, name: "Lisa Anderson", company: "Tesla", matchScore: 90 },
+      { id: 108, name: "David Kim", company: "SpaceX", matchScore: 86 },
+      { id: 109, name: "Maria Garcia", company: "IBM", matchScore: 81 },
+    ],
   },
-  { id: 4, name: "Emily Davis", email: "e.davis@tamu.edu", year: "Junior", major: "Information Systems", events: 6 },
-  { id: 5, name: "James Wilson", email: "j.wilson@tamu.edu", year: "Senior", major: "Computer Science", events: 9 },
-  { id: 6, name: "Lisa Anderson", email: "l.anderson@tamu.edu", year: "Sophomore", major: "Cybersecurity", events: 2 },
-]
+  {
+    id: 4,
+    name: "Emily Davis",
+    email: "e.davis@tamu.edu",
+    year: "Junior",
+    potentialMentors: [
+      { id: 110, name: "Thomas Wilson", company: "Oracle", matchScore: 89 },
+      {
+        id: 111,
+        name: "Patricia Moore",
+        company: "Salesforce",
+        matchScore: 84,
+      },
+      { id: 112, name: "James Taylor", company: "SAP", matchScore: 80 },
+    ],
+  },
+  {
+    id: 5,
+    name: "James Wilson",
+    email: "j.wilson@tamu.edu",
+    year: "Senior",
+    potentialMentors: [
+      { id: 113, name: "Linda Jackson", company: "Adobe", matchScore: 93 },
+      { id: 114, name: "Kevin White", company: "Uber", matchScore: 88 },
+      { id: 115, name: "Nancy Harris", company: "Lyft", matchScore: 83 },
+    ],
+  },
+  {
+    id: 6,
+    name: "Lisa Anderson",
+    email: "l.anderson@tamu.edu",
+    year: "Sophomore",
+    potentialMentors: [
+      { id: 116, name: "Christopher Martin", company: "Cisco", matchScore: 91 },
+      {
+        id: 117,
+        name: "Barbara Thompson",
+        company: "Palo Alto",
+        matchScore: 86,
+      },
+      {
+        id: 118,
+        name: "Daniel Garcia",
+        company: "CrowdStrike",
+        matchScore: 82,
+      },
+    ],
+  },
+];
 
 export default function StudentsPage() {
-  const [searchTerm, setSearchTerm] = useState("")
-  const [students] = useState(mockStudents)
+  const [searchTerm, setSearchTerm] = useState("");
+  const [students] = useState(mockStudents);
 
   const filteredStudents = students.filter(
     (student) =>
       student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      student.email.toLowerCase().includes(searchTerm.toLowerCase()),
-  )
+      student.email.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <div className="p-8 space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Students</h1>
-          <p className="text-muted-foreground mt-2">Manage student participants and registrations</p>
+          <h1 className="text-3xl font-bold">Students & Mentors</h1>
+          <p className="text-muted-foreground mt-2">
+            Match students with potential mentors based on their interests and
+            goals
+          </p>
         </div>
-        <Button className="gap-2">
+        {/* <Button className="gap-2">
           <Download className="h-4 w-4" />
-          Export
-        </Button>
+          Export Matches
+        </Button> */}
       </div>
 
       {/* Search */}
       <div className="relative">
         <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
         <Input
-          placeholder="Search students by name or email..."
+          placeholder="Search"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="pl-10"
         />
       </div>
 
-      {/* Students Table */}
+      {/* Students & Mentors Table */}
       <Card>
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="border-b border-border">
-                <tr className="bg-muted/50">
-                  <th className="px-6 py-3 text-left text-sm font-semibold">Name</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold">Email</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold">Year</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold">Major</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold">Events</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredStudents.map((student) => (
-                  <tr key={student.id} className="border-b border-border hover:bg-muted/50 transition-colors">
-                    <td className="px-6 py-3 text-sm font-medium">{student.name}</td>
-                    <td className="px-6 py-3 text-sm text-muted-foreground">{student.email}</td>
-                    <td className="px-6 py-3 text-sm">{student.year}</td>
-                    <td className="px-6 py-3 text-sm">{student.major}</td>
-                    <td className="px-6 py-3 text-sm font-semibold text-primary">{student.events}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {filteredStudents.length === 0 && (
-            <div className="text-center py-8 text-muted-foreground">No students found matching your search</div>
-          )}
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-[280px] font-bold">Student Information</TableHead>
+                <TableHead className="font-bold">Matched Mentors</TableHead>
+                <TableHead className="w-[100px] text-center font-bold">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredStudents.length > 0 ? (
+                filteredStudents.map((student) => (
+                  <TableRow key={student.id} className="h-12">
+                    {/* Student Info */}
+                    <TableCell className="py-3">
+                      <div className="flex flex-col gap-0.5">
+                        <div className="font-medium text-sm">{student.name}</div>
+                        <div className="flex gap-1.5 mt-0.5">
+                          <Badge variant="outline" className="text-xs px-1.5 py-0">
+                            {student.year}
+                          </Badge>
+                        </div>
+                      </div>
+                    </TableCell>
+
+                    {/* Potential Mentors */}
+                    <TableCell className="py-3">
+                      <div className="flex items-center gap-3 flex-wrap">
+                        {student.potentialMentors.map((mentor) => (
+                          <div
+                            key={mentor.id}
+                            className="flex items-center gap-1.5 text-sm"
+                          >
+                            <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
+                            <span className="font-medium">{mentor.name}</span>
+                            <span className="text-muted-foreground">·</span>
+                            <span className="text-muted-foreground text-xs">
+                              {mentor.company}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </TableCell>
+
+                    {/* Actions */}
+                    <TableCell className="text-right py-3">
+                      <Link href={`/students/${student.id}`}>
+                        <Button variant="outline" size="sm" className="gap-1.5 h-8 hover:bg-primary hover:text-amber-50">
+                          <Eye className="h-3.5 w-3.5" />
+                          View
+                        </Button>
+                      </Link>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={3} className="h-24 text-center">
+                    <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
+                      <User className="h-8 w-8 opacity-40" />
+                      <p>No students found matching your search</p>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
-
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Total Students</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{students.length}</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Active This Month</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{Math.floor(students.length * 0.85)}</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Avg Events per Student</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {(students.reduce((sum, s) => sum + s.events, 0) / students.length).toFixed(1)}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
     </div>
-  )
+  );
 }
