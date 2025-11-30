@@ -16,6 +16,7 @@ import dynamic from "next/dynamic";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import "react-quill/dist/quill.snow.css";
+import { toast } from "sonner";
 
 const ReactQuill = dynamic(() => import("react-quill"), {
   ssr: false,
@@ -183,6 +184,7 @@ export default function EventDetailsPage() {
       onSuccess: (response) => {
         if (response?.success) {
           router.push("/events");
+          toast.success("Email(s) sent successfully!");
         }
       },
     });
@@ -256,7 +258,7 @@ export default function EventDetailsPage() {
   return (
     <div className="p-8 space-y-6">
       {/* Back Button */}
-      <Button variant="ghost" className="gap-2" onClick={() => router.back()}>
+      <Button variant="link" className="gap-2" onClick={() => router.back()}>
         <ArrowLeft className="h-4 w-4" />
         Back to Events
       </Button>

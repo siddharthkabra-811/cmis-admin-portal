@@ -1,0 +1,671 @@
+"use client";
+
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Separator } from "@/components/ui/separator";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
+  ArrowLeft,
+  Mail,
+  Award,
+  Building2,
+  MapPin,
+  Target,
+  Lightbulb,
+  Code,
+  Linkedin,
+  Send,
+  X,
+} from "lucide-react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useState } from "react";
+import dynamic from "next/dynamic";
+import "react-quill/dist/quill.snow.css";
+
+const ReactQuill = dynamic(() => import("react-quill"), {
+  ssr: false,
+  loading: () => <p>Loading editor...</p>,
+});
+
+interface Mentor {
+  id: number;
+  name: string;
+  company: string;
+  position: string;
+  location: string;
+  expertise: string[];
+  matchScore: number;
+  yearsOfExperience: number;
+}
+
+interface Student {
+  id: number;
+  name: string;
+  email: string;
+  year: string;
+  gpa: string;
+  interests: string[];
+  skills: string[];
+  potentialMentors: Mentor[];
+}
+
+// Mock data - replace with API call
+const mockStudentData: Record<number, Student> = {
+  1: {
+    id: 1,
+    name: "Alex Johnson",
+    email: "alex.j@tamu.edu",
+    year: "Junior",
+    gpa: "3.8",
+    interests: ["Machine Learning", "Cloud Computing", "Software Architecture"],
+    skills: ["Python", "Java", "AWS", "React", "Node.js"],
+    potentialMentors: [
+      {
+        id: 101,
+        name: "Dr. Sarah Williams",
+        company: "Google",
+        position: "Senior Software Engineer",
+        location: "Mountain View, CA",
+        expertise: [
+          "Machine Learning",
+          "Cloud Architecture",
+          "Distributed Systems",
+        ],
+        matchScore: 95,
+        yearsOfExperience: 12,
+      },
+      {
+        id: 102,
+        name: "John Martinez",
+        company: "Microsoft",
+        position: "Principal Engineer",
+        location: "Redmond, WA",
+        expertise: ["Cloud Computing", "Azure", "DevOps"],
+        matchScore: 88,
+        yearsOfExperience: 10,
+      },
+      {
+        id: 103,
+        name: "Emily Chen",
+        company: "Amazon",
+        position: "Software Development Manager",
+        location: "Seattle, WA",
+        expertise: ["AWS", "System Design", "Leadership"],
+        matchScore: 82,
+        yearsOfExperience: 8,
+      },
+    ],
+  },
+  2: {
+    id: 2,
+    name: "Sarah Smith",
+    email: "sarah.s@tamu.edu",
+    year: "Senior",
+    gpa: "3.9",
+    interests: ["Data Analytics", "AI/ML", "Business Intelligence"],
+    skills: ["Python", "R", "SQL", "TensorFlow", "Tableau"],
+    potentialMentors: [
+      {
+        id: 104,
+        name: "Dr. Robert Brown",
+        company: "Meta",
+        position: "Data Science Lead",
+        location: "Menlo Park, CA",
+        expertise: ["Machine Learning", "Data Analytics", "Product Analytics"],
+        matchScore: 92,
+        yearsOfExperience: 15,
+      },
+      {
+        id: 105,
+        name: "Jennifer Lee",
+        company: "Netflix",
+        position: "Senior Data Scientist",
+        location: "Los Gatos, CA",
+        expertise: ["Recommendation Systems", "A/B Testing", "Statistics"],
+        matchScore: 87,
+        yearsOfExperience: 9,
+      },
+      {
+        id: 106,
+        name: "Michael Park",
+        company: "Apple",
+        position: "ML Engineering Manager",
+        location: "Cupertino, CA",
+        expertise: ["Deep Learning", "Computer Vision", "iOS ML"],
+        matchScore: 85,
+        yearsOfExperience: 11,
+      },
+    ],
+  },
+  3: {
+    id: 3,
+    name: "Michael Chen",
+    email: "m.chen@tamu.edu",
+    year: "Sophomore",
+    gpa: "3.7",
+    interests: ["Mobile Development", "UI/UX Design", "Full Stack"],
+    skills: ["Swift", "Kotlin", "React Native", "Figma", "Firebase"],
+    potentialMentors: [
+      {
+        id: 107,
+        name: "Lisa Anderson",
+        company: "Tesla",
+        position: "Mobile Engineering Lead",
+        location: "Austin, TX",
+        expertise: ["iOS Development", "Mobile Architecture", "Product Design"],
+        matchScore: 90,
+        yearsOfExperience: 11,
+      },
+      {
+        id: 108,
+        name: "David Kim",
+        company: "SpaceX",
+        position: "Senior Mobile Engineer",
+        location: "Hawthorne, CA",
+        expertise: ["React Native", "Cross-Platform", "Performance"],
+        matchScore: 86,
+        yearsOfExperience: 7,
+      },
+      {
+        id: 109,
+        name: "Maria Garcia",
+        company: "IBM",
+        position: "UX Engineering Manager",
+        location: "New York, NY",
+        expertise: ["UI/UX", "Design Systems", "Accessibility"],
+        matchScore: 81,
+        yearsOfExperience: 9,
+      },
+    ],
+  },
+  4: {
+    id: 4,
+    name: "Emily Davis",
+    email: "e.davis@tamu.edu",
+    year: "Junior",
+    gpa: "3.85",
+    interests: [
+      "Enterprise Systems",
+      "Database Management",
+      "Business Analytics",
+    ],
+    skills: ["SQL", "Oracle", "SAP", "Power BI", "Project Management"],
+    potentialMentors: [
+      {
+        id: 110,
+        name: "Thomas Wilson",
+        company: "Oracle",
+        position: "Solutions Architect",
+        location: "Redwood City, CA",
+        expertise: [
+          "Database Systems",
+          "Cloud Infrastructure",
+          "Enterprise Solutions",
+        ],
+        matchScore: 89,
+        yearsOfExperience: 13,
+      },
+      {
+        id: 111,
+        name: "Patricia Moore",
+        company: "Salesforce",
+        position: "Principal Architect",
+        location: "San Francisco, CA",
+        expertise: ["CRM Systems", "Integration", "Business Process"],
+        matchScore: 84,
+        yearsOfExperience: 10,
+      },
+      {
+        id: 112,
+        name: "James Taylor",
+        company: "SAP",
+        position: "Senior Consultant",
+        location: "Walldorf, Germany",
+        expertise: ["ERP Systems", "SAP HANA", "Data Analytics"],
+        matchScore: 80,
+        yearsOfExperience: 8,
+      },
+    ],
+  },
+  5: {
+    id: 5,
+    name: "James Wilson",
+    email: "j.wilson@tamu.edu",
+    year: "Senior",
+    gpa: "3.95",
+    interests: ["Computer Graphics", "Game Development", "VR/AR"],
+    skills: ["C++", "Unity", "Unreal Engine", "OpenGL", "Shader Programming"],
+    potentialMentors: [
+      {
+        id: 113,
+        name: "Linda Jackson",
+        company: "Adobe",
+        position: "Graphics Engineering Lead",
+        location: "San Jose, CA",
+        expertise: ["Computer Graphics", "Rendering", "Creative Tools"],
+        matchScore: 93,
+        yearsOfExperience: 14,
+      },
+      {
+        id: 114,
+        name: "Kevin White",
+        company: "Unity Technologies",
+        position: "Senior Graphics Engineer",
+        location: "San Francisco, CA",
+        expertise: ["Game Engine", "3D Graphics", "Performance Optimization"],
+        matchScore: 88,
+        yearsOfExperience: 9,
+      },
+      {
+        id: 115,
+        name: "Nancy Harris",
+        company: "Meta",
+        position: "VR/AR Engineering Manager",
+        location: "Menlo Park, CA",
+        expertise: [
+          "Virtual Reality",
+          "Augmented Reality",
+          "Real-time Rendering",
+        ],
+        matchScore: 83,
+        yearsOfExperience: 10,
+      },
+    ],
+  },
+  6: {
+    id: 6,
+    name: "Lisa Anderson",
+    email: "l.anderson@tamu.edu",
+    year: "Sophomore",
+    gpa: "3.75",
+    interests: ["Network Security", "Ethical Hacking", "Security Operations"],
+    skills: [
+      "Python",
+      "Penetration Testing",
+      "Network Security",
+      "Linux",
+      "SIEM",
+    ],
+    potentialMentors: [
+      {
+        id: 116,
+        name: "Christopher Martin",
+        company: "Cisco",
+        position: "Security Architect",
+        location: "San Jose, CA",
+        expertise: ["Network Security", "Firewall Systems", "Zero Trust"],
+        matchScore: 91,
+        yearsOfExperience: 12,
+      },
+      {
+        id: 117,
+        name: "Barbara Thompson",
+        company: "Palo Alto Networks",
+        position: "Principal Security Engineer",
+        location: "Santa Clara, CA",
+        expertise: [
+          "Threat Intelligence",
+          "Cloud Security",
+          "Incident Response",
+        ],
+        matchScore: 86,
+        yearsOfExperience: 11,
+      },
+      {
+        id: 118,
+        name: "Daniel Garcia",
+        company: "CrowdStrike",
+        position: "Security Operations Lead",
+        location: "Austin, TX",
+        expertise: ["SOC Operations", "Threat Hunting", "Forensics"],
+        matchScore: 82,
+        yearsOfExperience: 8,
+      },
+    ],
+  },
+};
+
+export default function StudentDetailPage() {
+  const params = useParams();
+  const studentId = Number(params.id);
+  const student = mockStudentData[studentId];
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedMentor, setSelectedMentor] = useState<Mentor | null>(null);
+  const [emailSubject, setEmailSubject] = useState("");
+  const [emailContent, setEmailContent] = useState("");
+
+  const handleConnectClick = (mentor: Mentor) => {
+    setSelectedMentor(mentor);
+    setEmailSubject(`Mentorship Request - ${student.name}`);
+    setEmailContent(`Dear ${mentor.name},\n\nI hope this email finds you well. My name is ${student.name}, and I am a ${student.year} student at Texas A&M University.\n\nI am reaching out to express my interest in connecting with you for potential mentorship opportunities. I am particularly interested in ${student.interests.join(", ")}, and I believe your experience in ${mentor.expertise.join(", ")} would be invaluable.\n\nI would greatly appreciate the opportunity to learn from your expertise and insights.\n\nThank you for your time and consideration.\n\nBest regards,\n${student.name}`);
+    setIsModalOpen(true);
+  };
+
+  const handleSendEmail = () => {
+    // TODO: Implement email sending logic
+    console.log("Sending email to:", selectedMentor?.name);
+    console.log("Subject:", emailSubject);
+    console.log("Content:", emailContent);
+    setIsModalOpen(false);
+    // Reset form
+    setEmailSubject("");
+    setEmailContent("");
+    setSelectedMentor(null);
+  };
+
+  const handleCancel = () => {
+    setIsModalOpen(false);
+    setEmailSubject("");
+    setEmailContent("");
+    setSelectedMentor(null);
+  };
+
+  if (!student) {
+    return (
+      <div className="p-8">
+        <div className="flex items-center gap-4 mb-6">
+          <Link href="/students">
+            <Button variant="link" size="sm">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Students
+            </Button>
+          </Link>
+        </div>
+        <Card>
+          <CardContent className="p-12 text-center">
+            <p className="text-muted-foreground">Student not found</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const getInitials = (name: string) => {
+    return name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase();
+  };
+
+  const getMatchScoreColor = (score: number) => {
+    if (score >= 90) return "bg-green-500/10 text-green-700 border-green-200";
+    if (score >= 85) return "bg-blue-500/10 text-blue-700 border-blue-200";
+    return "bg-yellow-500/10 text-yellow-700 border-yellow-200";
+  };
+
+  return (
+    <div className="p-8 space-y-6">
+      {/* Header */}
+      <div className="flex items-center gap-4">
+        <Link href="/students">
+          <Button variant="link" size="sm">
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to Students
+          </Button>
+        </Link>
+      </div>
+
+      {/* Student Profile */}
+      <Card>
+        <CardContent className="p-6">
+          <div className="flex items-center gap-6">
+            {/* Avatar */}
+            <Avatar className="h-20 w-20 shrink-0">
+              <AvatarFallback className="bg-primary/10 text-primary text-xl font-bold">
+                {getInitials(student.name)}
+              </AvatarFallback>
+            </Avatar>
+
+            {/* Student Info - Horizontal Layout */}
+            <div className="flex-1 grid grid-cols-[auto_1fr_1fr] gap-x-12 gap-y-3 items-center">
+              {/* Name and Email - Column 1 */}
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <a
+                    href="https://www.linkedin.com/in/siddharth-kabra0811/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xl font-bold hover:text-primary transition-colors cursor-pointer"
+                  >
+                    {student.name}
+                  </a>
+                  <a
+                    href="https://www.linkedin.com/in/siddharth-kabra0811/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    <Linkedin className="h-4 w-4" />
+                  </a>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Mail className="h-4 w-4" />
+                  <span>{student.email}</span>
+                </div>
+              </div>
+
+              {/* Year and GPA - Column 2 */}
+              <div className="flex gap-8">
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">Year</p>
+                  <p className="text-sm font-medium">{student.year}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">GPA</p>
+                  <p className="text-sm font-medium">{student.gpa}</p>
+                </div>
+              </div>
+
+              {/* Empty spacer for grid alignment */}
+              <div></div>
+
+              {/* Interests - Column 1 */}
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <Lightbulb className="h-3.5 w-3.5 text-primary" />
+                  <p className="text-xs font-semibold text-muted-foreground uppercase">
+                    Interests
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {student.interests.map((interest, index) => (
+                    <Badge key={index} variant="outline" className="text-xs py-0.5">
+                      {interest}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+
+              {/* Skills - Column 2 & 3 */}
+              <div className="col-span-2">
+                <div className="flex items-center gap-2 mb-2">
+                  <Code className="h-3.5 w-3.5 text-primary" />
+                  <p className="text-xs font-semibold text-muted-foreground uppercase">
+                    Skills
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {student.skills.map((skill, index) => (
+                    <Badge
+                      key={index}
+                      variant="secondary"
+                      className="text-xs py-0.5"
+                    >
+                      {skill}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Potential Mentors */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Potential Mentors</CardTitle>
+          <p className="text-sm text-muted-foreground mt-1">
+            Top mentor matches based on interests, goals, and expertise
+          </p>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {student.potentialMentors.map((mentor) => (
+              <Card key={mentor.id} className="relative flex flex-col">
+                <CardContent className="p-5 flex flex-col flex-1">
+                  {/* Match Score Badge */}
+                  <Badge
+                    variant="outline"
+                    className={`absolute top-4 right-4 text-sm ${getMatchScoreColor(
+                      mentor.matchScore
+                    )}`}
+                  >
+                    {mentor.matchScore}%
+                  </Badge>
+
+                  {/* Mentor Header */}
+                  <div className="flex items-start gap-3 pr-16 mb-4">
+                    <Avatar className="h-12 w-12 shrink-0">
+                      <AvatarFallback className="bg-primary/10 text-primary text-sm font-semibold">
+                        {getInitials(mentor.name)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-semibold text-base leading-tight truncate">
+                        {mentor.name}
+                      </h3>
+                      <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+                        {mentor.position}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Company */}
+                  <div className="mb-4">
+                    <div className="flex items-center gap-2 text-sm">
+                      <Building2 className="h-4 w-4 text-muted-foreground shrink-0" />
+                      <span className="truncate">{mentor.company}</span>
+                    </div>
+                  </div>
+
+                  {/* Expertise */}
+                  <div className="mb-4 flex-1">
+                    <p className="text-sm font-medium text-muted-foreground mb-2">
+                      EXPERTISE
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {mentor.expertise.map((exp, expIndex) => (
+                        <Badge
+                          key={expIndex}
+                          variant="outline"
+                          className="text-sm"
+                        >
+                          {exp}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Connect Button */}
+                  <Button
+                    size="sm"
+                    className="w-full mt-auto"
+                    onClick={() => handleConnectClick(mentor)}
+                  >
+                    Connect
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Email Modal */}
+      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Mail className="h-5 w-5" />
+              Send Email to {selectedMentor?.name}
+            </DialogTitle>
+            <DialogDescription>
+              Compose your mentorship request email
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <label htmlFor="email-subject" className="text-sm font-medium">
+                Subject
+              </label>
+              <Input
+                id="email-subject"
+                type="text"
+                placeholder="Enter email subject"
+                value={emailSubject}
+                onChange={(e) => setEmailSubject(e.target.value)}
+                className="w-full"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label htmlFor="email-content" className="text-sm font-medium">
+                Email Content
+              </label>
+              <ReactQuill
+                value={emailContent}
+                onChange={setEmailContent}
+                modules={{
+                  toolbar: [
+                    ["bold", "italic", "underline", "strike"],
+                    ["blockquote", "code-block"],
+                    [{ header: 1 }, { header: 2 }],
+                    [{ list: "ordered" }, { list: "bullet" }],
+                    ["link", "image"],
+                    ["clean"],
+                  ],
+                }}
+                theme="snow"
+                className="bg-card text-foreground rounded-md border border-input"
+                style={{ height: "300px", marginBottom: "40px" }}
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-2 mt-2">
+            <Button
+              onClick={handleCancel}
+              variant="outline"
+              className="gap-2"
+            >
+              <X className="h-4 w-4" />
+              Cancel
+            </Button>
+            <Button
+              variant="default"
+              onClick={handleSendEmail}
+              className="gap-2"
+            >
+              <Send className="h-4 w-4" />
+              Send Email
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
