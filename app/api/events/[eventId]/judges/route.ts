@@ -18,10 +18,14 @@ export async function GET(
     const resolvedParams = await Promise.resolve(params);
     const { eventId } = resolvedParams;
 
+    if (!eventId) {
+      return createErrorResponse('Event ID is required', 400);
+    }
+
     // Verify event exists
     const event = await eventDb.findById(eventId);
     if (!event) {
-      return createErrorResponse('Event not found', 404);
+      return createErrorResponse(`Event with ID ${eventId} not found`, 404);
     }
 
     // Get judges associated with this event from the junction table
