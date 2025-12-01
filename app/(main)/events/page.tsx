@@ -45,17 +45,17 @@ export default function EventsPage() {
   };
 
   return (
-    <div className="p-8 space-y-6">
+    <div className="p-8 space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between animate-fade-in-up">
         <div>
-          <h1 className="text-3xl font-bold">Events</h1>
-          <p className="text-muted-foreground mt-2">
+          <h1 className="text-4xl font-bold text-gradient mb-2">Events</h1>
+          <p className="text-muted-foreground mt-2 text-lg">
             Manage CMIS events and activities
           </p>
         </div>
         <Button
-          className="gap-2"
+          className="gap-2 hover-lift transition-smooth bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 shadow-md"
           onClick={() => {
             setIsOpen(true);
           }}
@@ -104,7 +104,7 @@ export default function EventsPage() {
             </Card>
           ))
         ) : (
-          data?.map((event) => {
+          data?.map((event, index) => {
             const { formattedDate, formattedTime } = formatEventDateTime(
               event?.eventDate,
               event?.startTime,
@@ -114,16 +114,17 @@ export default function EventsPage() {
             return (
               <Card
                 key={event.id}
-                className="flex flex-col overflow-hidden hover:shadow-lg transition-all duration-200 hover:border-primary/50"
+                className="flex flex-col overflow-hidden hover-lift transition-smooth border-2 hover:border-primary/50 bg-gradient-to-br from-card to-muted/20 animate-fade-in-up"
+                style={{ animationDelay: `${index * 50}ms` }}
               >
-                <CardHeader className="pb-3">
+                <CardHeader className="pb-3 bg-gradient-to-r from-primary/5 to-transparent">
                   <div className="flex items-start justify-between gap-2 mb-2">
-                    <CardTitle className="text-xl font-bold line-clamp-2 leading-tight">
+                    <CardTitle className="text-xl font-bold line-clamp-2 leading-tight text-foreground group-hover:text-primary transition-colors">
                       {event.title}
                     </CardTitle>
-                    {/* <Badge variant="secondary" className="shrink-0 mt-1">
+                    <Badge variant="secondary" className="shrink-0 mt-1 bg-primary/10 text-primary border-primary/20">
                       Active
-                    </Badge> */}
+                    </Badge>
                   </div>
                   <CardDescription className="text-sm line-clamp-3 leading-relaxed">
                     {event.description}
@@ -168,13 +169,13 @@ export default function EventsPage() {
                   )}
                 </CardContent>
                 
-                <CardContent className="border-t bg-muted/30 pt-3 pb-4">
+                <CardContent className="border-t bg-gradient-to-r from-muted/40 to-muted/20 pt-3 pb-4">
                   <div className="flex gap-2">
                     <Link href={`/events/${event.id}`} className="flex-1">
                       <Button
                         variant="default"
                         size="sm"
-                        className="w-full gap-2"
+                        className="w-full gap-2 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary transition-all shadow-sm hover:shadow-md"
                       >
                         <Eye className="h-4 w-4" />
                         View Details
@@ -183,7 +184,7 @@ export default function EventsPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="text-destructive hover:text-destructive hover:bg-destructive/10 hover:border-destructive/50"
+                      className="text-destructive hover:text-destructive hover:bg-destructive/10 hover:border-destructive/50 transition-all"
                       onClick={() => handleDelete(event.id)}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -197,16 +198,19 @@ export default function EventsPage() {
       </div>
 
       {!isLoading && data?.length === 0 && (
-        <Card className="col-span-full">
-          <CardContent className="flex flex-col items-center justify-center py-16">
-            <div className="rounded-full bg-muted p-4 mb-4">
-              <Calendar className="h-8 w-8 text-muted-foreground" />
+        <Card className="col-span-full animate-fade-in">
+          <CardContent className="flex flex-col items-center justify-center py-16 bg-gradient-to-br from-muted/30 to-transparent">
+            <div className="rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 p-4 mb-4 animate-pulse-glow">
+              <Calendar className="h-8 w-8 text-primary" />
             </div>
             <h3 className="text-lg font-semibold mb-2">No events yet</h3>
             <p className="text-muted-foreground text-center mb-6 max-w-sm">
               Get started by creating your first event to manage CMIS activities
             </p>
-            <Button onClick={() => setIsOpen(true)} className="gap-2">
+            <Button 
+              onClick={() => setIsOpen(true)} 
+              className="gap-2 bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 shadow-md hover-lift"
+            >
               <Plus className="h-4 w-4" />
               Create First Event
             </Button>
