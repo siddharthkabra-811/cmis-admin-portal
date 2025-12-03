@@ -38,9 +38,19 @@ export async function GET(request: NextRequest) {
           oe.updated_by,
           oe.created_at,
           oe.updated_at,
+          es.es_id as stakeholder_es_id,
+          es.es_type,
           es.full_name,
           es.email,
-          es.phone
+          es.phone,
+          es.organization,
+          es.title,
+          es.location,
+          es.graduation_year,
+          es.linkedin_url,
+          es.bio_text,
+          es.bio_embedding,
+          es.expertise
         FROM outreach_emails oe
         INNER JOIN external_stakeholders es ON oe.es_id = es.es_id
         WHERE oe.event_id = $1 AND oe.es_id = $2
@@ -49,24 +59,38 @@ export async function GET(request: NextRequest) {
       );
       message = `Found ${result.rows.length} outreach email(s) for this event and stakeholder`;
     } else if (eventId) {
-      // Get all outreach emails for a specific event
+      // Get all outreach emails for a specific event with stakeholder details
       result = await query(
         `SELECT 
-          outreach_id,
-          event_id,
-          es_id,
-          subject,
-          body,
-          status,
-          scheduled_send_at,
-          sent_at,
-          created_by,
-          updated_by,
-          created_at,
-          updated_at
-        FROM outreach_emails
-        WHERE event_id = $1
-        ORDER BY created_at DESC`,
+          oe.outreach_id,
+          oe.event_id,
+          oe.es_id,
+          oe.subject,
+          oe.body,
+          oe.status,
+          oe.scheduled_send_at,
+          oe.sent_at,
+          oe.created_by,
+          oe.updated_by,
+          oe.created_at,
+          oe.updated_at,
+          es.es_id as stakeholder_es_id,
+          es.es_type,
+          es.full_name,
+          es.email,
+          es.phone,
+          es.organization,
+          es.title,
+          es.location,
+          es.graduation_year,
+          es.linkedin_url,
+          es.bio_text,
+          es.bio_embedding,
+          es.expertise
+        FROM outreach_emails oe
+        INNER JOIN external_stakeholders es ON oe.es_id = es.es_id
+        WHERE oe.event_id = $1
+        ORDER BY oe.created_at DESC`,
         [eventId]
       );
       message = `Found ${result.rows.length} outreach email(s) for this event`;
@@ -86,9 +110,19 @@ export async function GET(request: NextRequest) {
           oe.updated_by,
           oe.created_at,
           oe.updated_at,
+          es.es_id as stakeholder_es_id,
+          es.es_type,
           es.full_name,
           es.email,
-          es.phone
+          es.phone,
+          es.organization,
+          es.title,
+          es.location,
+          es.graduation_year,
+          es.linkedin_url,
+          es.bio_text,
+          es.bio_embedding,
+          es.expertise
         FROM outreach_emails oe
         INNER JOIN external_stakeholders es ON oe.es_id = es.es_id
         WHERE oe.es_id = $1
@@ -98,26 +132,43 @@ export async function GET(request: NextRequest) {
       message = `Found ${result.rows.length} outreach email(s) for this stakeholder`;
     }
 
-    const emails = result.rows.map((row) => ({
-      outreachId: row.outreach_id.toString(),
-      eventId: row.event_id.toString(),
-      esId: row.es_id.toString(),
-      subject: row.subject || undefined,
-      body: row.body || undefined,
-      status: row.status || 'draft',
-      scheduledSendAt: row.scheduled_send_at || undefined,
-      sentAt: row.sent_at || undefined,
-      createdBy: row.created_by?.toString() || undefined,
-      updatedBy: row.updated_by?.toString() || undefined,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
-      // Include stakeholder details if es_id query was used (either alone or with event_id)
-      ...(esId && row.full_name && {
-        fullName: row.full_name,
-        email: row.email,
-        phone: row.phone || undefined,
-      }),
-    }));
+    const emails = result.rows.map((row) => {
+      const email: any = {
+        outreachId: row.outreach_id.toString(),
+        eventId: row.event_id.toString(),
+        esId: row.es_id.toString(),
+        subject: row.subject || undefined,
+        body: row.body || undefined,
+        status: row.status || 'draft',
+        scheduledSendAt: row.scheduled_send_at || undefined,
+        sentAt: row.sent_at || undefined,
+        createdBy: row.created_by?.toString() || undefined,
+        updatedBy: row.updated_by?.toString() || undefined,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+      };
+
+      // Always include stakeholder details if available
+      if (row.full_name || row.stakeholder_es_id) {
+        email.stakeholder = {
+          esId: (row.stakeholder_es_id || row.es_id).toString(),
+          esType: row.es_type || undefined,
+          fullName: row.full_name || undefined,
+          email: row.email || undefined,
+          phone: row.phone || undefined,
+          organization: row.organization || undefined,
+          title: row.title || undefined,
+          location: row.location || undefined,
+          graduationYear: row.graduation_year || undefined,
+          linkedinUrl: row.linkedin_url || undefined,
+          bioText: row.bio_text || undefined,
+          bioEmbedding: row.bio_embedding || undefined,
+          expertise: row.expertise || undefined,
+        };
+      }
+
+      return email;
+    });
 
     return createSuccessResponse(emails, message);
   } catch (error) {
