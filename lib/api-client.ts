@@ -348,4 +348,88 @@ export const api = {
     apiRequest<any>(`/mentor-emails/${id}`, {
       method: "DELETE",
     }),
+
+  // Get mentor emails by external stakeholder ID
+  getMentorEmailsByStakeholder: (esId: string) =>
+    apiRequest<{
+      stakeholder: {
+        esId: string;
+        esType: string;
+        fullName: string;
+        email: string;
+        phone?: string;
+        organization?: string;
+        title?: string;
+        location?: string;
+        graduationYear?: number;
+        linkedinUrl?: string;
+        bioText?: string;
+        bioEmbedding?: string;
+        expertise?: string;
+      };
+      mentorEmails: Array<{
+        id: string;
+        studentId: string;
+        esId: string;
+        subject?: string;
+        body?: string;
+        status: string;
+        scheduledSendAt?: string;
+        sentBy?: string;
+        createdBy?: string;
+        updatedBy?: string;
+        createdAt: string;
+        updatedAt: string;
+        student: any; // Full student details
+      }>;
+    }>(`/mentors/${esId}/emails`),
+
+  // Update mentor email by external stakeholder ID
+  updateMentorEmailByStakeholder: (
+    esId: string,
+    updates: {
+      id: string; // mentor email id
+      subject?: string;
+      body?: string;
+      status?: string;
+      scheduledSendAt?: string;
+      sentBy?: number;
+      updatedBy?: number;
+      email?: string; // email to update in external_stakeholders table
+    }
+  ) =>
+    apiRequest<{
+      mentorEmail: {
+        id: string;
+        studentId: string;
+        esId: string;
+        subject?: string;
+        body?: string;
+        status: string;
+        scheduledSendAt?: string;
+        sentBy?: string;
+        createdBy?: string;
+        updatedBy?: string;
+        createdAt: string;
+        updatedAt: string;
+      };
+      stakeholder: {
+        esId: string;
+        esType: string;
+        fullName: string;
+        email: string;
+        phone?: string;
+        organization?: string;
+        title?: string;
+        location?: string;
+        graduationYear?: number;
+        linkedinUrl?: string;
+        bioText?: string;
+        bioEmbedding?: string;
+        expertise?: string;
+      };
+    }>(`/mentors/${esId}/emails`, {
+      method: "POST",
+      body: JSON.stringify(updates),
+    }),
 };
