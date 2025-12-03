@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { verifyAuth, createErrorResponse, createSuccessResponse } from '@/lib/auth';
 import { query } from '@/lib/db-connection';
 
-// GET /api/students - Get all students with full details from cmis_students table
+// GET /api/students - Get all students with full details
 // Query parameters:
 //   - id: Get specific student by student_id
 export async function GET(request: NextRequest) {
