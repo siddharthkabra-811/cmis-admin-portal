@@ -1,6 +1,5 @@
 "use client";
 
-import type React from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -11,10 +10,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { useForm } from "@mantine/form";
 import { Lock, LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useForm } from "@mantine/form";
 import { toast } from "sonner";
 
 export default function LoginPage() {
@@ -47,7 +46,7 @@ export default function LoginPage() {
       if (!res.ok) {
         throw new Error(data?.error || "Invalid username or password");
       }
-  
+
       localStorage.setItem("token", data?.data?.token ?? "");
       toast.success("Welcome back!", {
         description: "You have successfully logged in.",

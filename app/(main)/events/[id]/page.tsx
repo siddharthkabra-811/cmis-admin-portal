@@ -118,6 +118,7 @@ export default function EventDetailsPage() {
   };
   const [emailContent, setEmailContent] = useState<string>("");
   const [emailSubject, setEmailSubject] = useState<string>("");
+  const [emailTo, setEmailTo] = useState<string>("");
   useEffect(() => {
     if (judgeEmail && judgeEmail.length > 0 && judgeEmail[0]?.body) {
       const content = judgeEmail[0].body || "";
@@ -130,6 +131,12 @@ export default function EventDetailsPage() {
       setEmailSubject(subject);
     } else {
       setEmailSubject("");
+    }
+    if (judgeEmail && judgeEmail.length > 0 && judgeEmail?.[0]?.stakeholder?.email) {
+      const to = judgeEmail?.[0]?.stakeholder?.email || "";
+      setEmailTo(to);
+    } else {
+      setEmailTo("");
     }
   }, [activeJudge, judgeEmail]);
 
@@ -145,6 +152,10 @@ export default function EventDetailsPage() {
       const subject = judgeEmail?.[0].subject || "";
       setEmailSubject(subject);
     }
+      if (judgeEmail && judgeEmail.length > 0 && judgeEmail?.[0]?.stakeholder?.email) {
+      const to = judgeEmail?.[0]?.stakeholder?.email || "";
+      setEmailTo(to);
+    }
   };
   const { mutateAsync, isPending } = useMutation({
     mutationFn: async () => {
@@ -156,6 +167,7 @@ export default function EventDetailsPage() {
           {
             body: emailContent,
             subject: emailSubject,
+            to: emailTo,
           }
         );
         return response;
@@ -286,6 +298,19 @@ export default function EventDetailsPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
+                <div className="space-y-2">
+                  <label htmlFor="email-to" className="text-sm font-medium">
+                    To
+                  </label>
+                  <Input
+                    id="email-to"
+                    type="text"
+                    placeholder="Send email to"
+                    value={emailTo}
+                    onChange={(e) => setEmailTo(e.target.value)}
+                    className="w-full"
+                  />
+                </div>
                 <div className="space-y-2">
                   <label htmlFor="email-subject" className="text-sm font-medium">
                     Subject

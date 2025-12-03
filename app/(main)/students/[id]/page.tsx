@@ -1,11 +1,9 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Separator } from "@/components/ui/separator";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -15,26 +13,24 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
-  Mail,
-  Award,
   Building2,
-  MapPin,
-  Target,
-  Lightbulb,
   Code,
+  Lightbulb,
   Linkedin,
+  Mail,
   Send,
   X,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
-import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
 import "react-quill/dist/quill.snow.css";
-import { useQuery } from "@tanstack/react-query";
-import { da } from "date-fns/locale";
+import { toast } from "sonner";
 
 const ReactQuill = dynamic(() => import("react-quill"), {
   ssr: false,
@@ -50,6 +46,7 @@ interface Mentor {
   expertise: string[];
   matchScore: number;
   yearsOfExperience: number;
+  esId?: string;
 }
 
 interface Student {
@@ -345,6 +342,7 @@ export default function StudentDetailPage() {
   // const student = mockStudentData[studentId];
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedMentor, setSelectedMentor] = useState<Mentor | null>(null);
+  const [emailTo, setEmailTo] = useState("");
   const [emailSubject, setEmailSubject] = useState("");
   const [emailContent, setEmailContent] = useState("");
 
@@ -355,13 +353,11 @@ export default function StudentDetailPage() {
         const { api } = await import("@/lib/api-client");
 
         const response = await api.getMentorEmails({
-          // studentId: `${studentId}`,
-          studentId: String(36),
+          studentId: `${studentId}`,
         });
         if (!response.success) {
           throw new Error("Network response was not ok");
         }
-        console.log("API response data:", response.data);
         return response.data as any;
         // return mockStudentData[studentId];
       } catch (error) {
@@ -369,42 +365,92 @@ export default function StudentDetailPage() {
       }
     },
   });
+  const { data: mentorEmailData, isLoading: isMentorEmailLoading } = useQuery({
+    queryKey: ["mentor-email", selectedMentor],
+    queryFn: async () => {
+      try {
+        const { api } = await import("@/lib/api-client");
 
-  console.log("Fetched data:", data);
+        const response = await api.getMentorEmailsByStakeholder(
+          `${selectedMentor?.esId}`
+        );
+        if (!response.success) {
+          throw new Error("Network response was not ok");
+        }
+        return response.data as any;
+      } catch (error) {
+        console.error("Error fetching student data:", error);
+      }
+    },
+    enabled: !!selectedMentor,
+  });
+
+  // Populate form fields when mentor email data is loaded
+  useEffect(() => {
+    if (mentorEmailData && !isMentorEmailLoading) {
+      setEmailTo(mentorEmailData?.stakeholder?.email || "");
+      setEmailSubject(mentorEmailData?.mentorEmails?.[0]?.subject || "");
+      setEmailContent(mentorEmailData?.mentorEmails?.[0]?.body || "");
+      // Open modal only after data is loaded
+      setIsModalOpen(true);
+    }
+  }, [mentorEmailData, isMentorEmailLoading]);
 
   const handleConnectClick = (mentor: Mentor) => {
     setSelectedMentor(mentor);
-    setEmailSubject(`Mentorship Request - ${data?.student?.name}`);
-    setEmailContent(
-      `Dear ${mentor.name},\n\nI hope this email finds you well. My name is ${
-        data?.student?.name
-      }, and I am a ${
-        data?.student?.year
-      } student at Texas A&M University.\n\nI am reaching out to express my interest in connecting with you for potential mentorship opportunities. I am particularly interested in ${data?.student?.interests.join(
-        ", "
-      )}, and I believe your experience in ${mentor.expertise.join(
-        ", "
-      )} would be invaluable.\n\nI would greatly appreciate the opportunity to learn from your expertise and insights.\n\nThank you for your time and consideration.\n\nBest regards,\n${
-        data?.student?.name
-      }`
-    );
-    setIsModalOpen(true);
   };
+  const queryClient = useQueryClient();
+  const { mutateAsync, isPending } = useMutation({
+    mutationFn: async () => {
+      try {
+        const { api } = await import("@/lib/api-client");
+        const response = await api.updateMentorEmailByStakeholder(
+          `${selectedMentor?.esId}` || "",
+          {
+            body: emailContent,
+            subject: emailSubject,
+            email: emailTo,
+          }
+        );
+        if (!response.success) {
+          throw new Error("Network response was not ok");
+        }
+        return response;
+      } catch (error) {
+        console.log(error);
+      }
+    },
+    onSuccess: async (data) => {
+      if (data?.success) {
+        setIsModalOpen(false);
+        queryClient.invalidateQueries({ queryKey: ["student-mentor"] });
+        try {
+          const { api } = await import("@/lib/api-client");
+
+          const response = await api.triggerMentorMatching({
+            esId: selectedMentor?.esId || "",
+            studentId: studentId.toString(),
+          });
+          if (!response.success) {
+            throw new Error("Network response was not ok");
+          }
+          return response;
+        } catch (error) {
+          console.log(error);
+        }
+        toast.success("Email sent successfully");
+      }
+    },
+  });
 
   const handleSendEmail = () => {
-    // TODO: Implement email sending logic
-    console.log("Sending email to:", selectedMentor?.name);
-    console.log("Subject:", emailSubject);
-    console.log("Content:", emailContent);
-    setIsModalOpen(false);
-    // Reset form
-    setEmailSubject("");
-    setEmailContent("");
-    setSelectedMentor(null);
+    mutateAsync();
+    // setSelectedMentor(null);
   };
 
   const handleCancel = () => {
     setIsModalOpen(false);
+    setEmailTo("");
     setEmailSubject("");
     setEmailContent("");
     setSelectedMentor(null);
@@ -761,51 +807,77 @@ export default function StudentDetailPage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Mail className="h-5 w-5" />
-              Send Email to {selectedMentor?.name}
+              Send Email to{" "}
+              {(selectedMentor as any)?.fullName || selectedMentor?.name}
             </DialogTitle>
             <DialogDescription>
               Compose your mentorship request email
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <label htmlFor="email-subject" className="text-sm font-medium">
-                Subject
-              </label>
-              <Input
-                id="email-subject"
-                type="text"
-                placeholder="Enter email subject"
-                value={emailSubject}
-                onChange={(e) => setEmailSubject(e.target.value)}
-                className="w-full"
-              />
+          {isMentorEmailLoading ? (
+            <div className="space-y-4 py-8">
+              <div className="flex flex-col items-center justify-center gap-3">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                <p className="text-sm text-muted-foreground">
+                  Loading email template...
+                </p>
+              </div>
             </div>
+          ) : (
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <label htmlFor="email-to" className="text-sm font-medium">
+                  To
+                </label>
+                <Input
+                  id="email-to"
+                  type="email"
+                  placeholder="Enter recipient email"
+                  value={emailTo}
+                  onChange={(e) => setEmailTo(e.target.value)}
+                  className="w-full"
+                />
+              </div>
 
-            <div className="space-y-2">
-              <label htmlFor="email-content" className="text-sm font-medium">
-                Email Content
-              </label>
-              <ReactQuill
-                value={emailContent}
-                onChange={setEmailContent}
-                modules={{
-                  toolbar: [
-                    ["bold", "italic", "underline", "strike"],
-                    ["blockquote", "code-block"],
-                    [{ header: 1 }, { header: 2 }],
-                    [{ list: "ordered" }, { list: "bullet" }],
-                    ["link", "image"],
-                    ["clean"],
-                  ],
-                }}
-                theme="snow"
-                className="bg-card text-foreground rounded-md border border-input"
-                style={{ height: "300px", marginBottom: "40px" }}
-              />
+              <div className="space-y-2">
+                <label htmlFor="email-subject" className="text-sm font-medium">
+                  Subject
+                </label>
+                <Input
+                  id="email-subject"
+                  type="text"
+                  placeholder="Enter email subject"
+                  value={emailSubject}
+                  onChange={(e) => setEmailSubject(e.target.value)}
+                  className="w-full"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="email-content" className="text-sm font-medium">
+                  Email Content
+                </label>
+                <ReactQuill
+                  value={emailContent}
+                  onChange={setEmailContent}
+                  modules={{
+                    toolbar: [
+                      ["bold", "italic", "underline", "strike"],
+                      ["blockquote", "code-block"],
+                      [{ header: 1 }, { header: 2 }],
+                      [{ list: "ordered" }, { list: "bullet" }],
+                      ["link", "image"],
+                      ["clean"],
+                    ],
+                  }}
+                  theme="snow"
+                  className="bg-card text-foreground rounded-md border border-input"
+                  style={{ height: "300px", marginBottom: "40px" }}
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           <DialogFooter className="gap-2 sm:gap-2 mt-2">
             <Button onClick={handleCancel} variant="outline" className="gap-2">
@@ -816,6 +888,7 @@ export default function StudentDetailPage() {
               variant="default"
               onClick={handleSendEmail}
               className="gap-2"
+              disabled={isMentorEmailLoading}
             >
               <Send className="h-4 w-4" />
               Send Email

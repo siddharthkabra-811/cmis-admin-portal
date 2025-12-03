@@ -284,6 +284,7 @@ export const api = {
     updates: {
       subject?: string;
       body?: string;
+      to?: string;
     }
   ) =>
     apiRequest<any>(`/outreach-emails/${id}`, {
