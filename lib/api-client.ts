@@ -349,40 +349,87 @@ export const api = {
       method: "DELETE",
     }),
 
-  // Students
-  getStudents: (filters?: { id?: string }) => {
-    const params = new URLSearchParams();
-    if (filters?.id) params.append('id', filters.id);
-    const queryString = params.toString();
-    return apiRequest<any[]>(`/students${queryString ? `?${queryString}` : ''}`);
-  },
+  // Get mentor emails by external stakeholder ID
+  getMentorEmailsByStakeholder: (esId: string) =>
+    apiRequest<{
+      stakeholder: {
+        esId: string;
+        esType: string;
+        fullName: string;
+        email: string;
+        phone?: string;
+        organization?: string;
+        title?: string;
+        location?: string;
+        graduationYear?: number;
+        linkedinUrl?: string;
+        bioText?: string;
+        bioEmbedding?: string;
+        expertise?: string;
+      };
+      mentorEmails: Array<{
+        id: string;
+        studentId: string;
+        esId: string;
+        subject?: string;
+        body?: string;
+        status: string;
+        scheduledSendAt?: string;
+        sentBy?: string;
+        createdBy?: string;
+        updatedBy?: string;
+        createdAt: string;
+        updatedAt: string;
+        student: any; // Full student details
+      }>;
+    }>(`/mentors/${esId}/emails`),
 
-  getStudentById: (id: string) =>
-    apiRequest<any>(`/students?id=${id}`),
-
-  createStudent: (student: {
-    uin?: string;
-    email: string;
-    name: string;
-    degreeType?: string;
-    academicLevel?: string;
-    programOfStudy?: string;
-    graduationYear?: number;
-    needMentorship?: boolean;
-    domainInterests?: string;
-    targetIndustries?: string;
-    resumePath?: string;
-    resumePathKey?: string;
-    profileSummary?: string;
-    profileSummaryEmbedding?: string;
-    linkedinUrl?: string;
-    gpa?: number;
-    skills?: string;
-    password?: string;
-    isRegistered?: boolean;
-  }) =>
-    apiRequest<any>("/students", {
+  // Update mentor email by external stakeholder ID
+  updateMentorEmailByStakeholder: (
+    esId: string,
+    updates: {
+      id: string; // mentor email id
+      subject?: string;
+      body?: string;
+      status?: string;
+      scheduledSendAt?: string;
+      sentBy?: number;
+      updatedBy?: number;
+      email?: string; // email to update in external_stakeholders table
+    }
+  ) =>
+    apiRequest<{
+      mentorEmail: {
+        id: string;
+        studentId: string;
+        esId: string;
+        subject?: string;
+        body?: string;
+        status: string;
+        scheduledSendAt?: string;
+        sentBy?: string;
+        createdBy?: string;
+        updatedBy?: string;
+        createdAt: string;
+        updatedAt: string;
+      };
+      stakeholder: {
+        esId: string;
+        esType: string;
+        fullName: string;
+        email: string;
+        phone?: string;
+        organization?: string;
+        title?: string;
+        location?: string;
+        graduationYear?: number;
+        linkedinUrl?: string;
+        bioText?: string;
+        bioEmbedding?: string;
+        expertise?: string;
+      };
+    }>(`/mentors/${esId}/emails`, {
       method: "POST",
-      body: JSON.stringify(student),
+      body: JSON.stringify(updates),
     }),
 };
