@@ -432,4 +432,41 @@ export const api = {
       method: "POST",
       body: JSON.stringify(updates),
     }),
+
+  // Students
+  getStudents: (filters?: { id?: string }) => {
+    const params = new URLSearchParams();
+    if (filters?.id) params.append('id', filters.id);
+    const queryString = params.toString();
+    return apiRequest<any[]>(`/students${queryString ? `?${queryString}` : ''}`);
+  },
+
+  getStudentById: (id: string) =>
+    apiRequest<any>(`/students?id=${id}`),
+
+  createStudent: (student: {
+    uin?: string;
+    email: string;
+    name: string;
+    degreeType?: string;
+    academicLevel?: string;
+    programOfStudy?: string;
+    graduationYear?: number;
+    needMentorship?: boolean;
+    domainInterests?: string;
+    targetIndustries?: string;
+    resumePath?: string;
+    resumePathKey?: string;
+    profileSummary?: string;
+    profileSummaryEmbedding?: string;
+    linkedinUrl?: string;
+    gpa?: number;
+    skills?: string;
+    password?: string;
+    isRegistered?: boolean;
+  }) =>
+    apiRequest<any>("/students", {
+      method: "POST",
+      body: JSON.stringify(student),
+    }),
 };
