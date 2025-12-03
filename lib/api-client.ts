@@ -393,7 +393,6 @@ export const api = {
       body?: string;
       status?: string;
       scheduledSendAt?: string;
-      sentBy?: number;
       updatedBy?: number;
       email?: string; // email to update in external_stakeholders table
     }
@@ -407,7 +406,6 @@ export const api = {
         body?: string;
         status: string;
         scheduledSendAt?: string;
-        sentBy?: string;
         createdBy?: string;
         updatedBy?: string;
         createdAt: string;

@@ -31,7 +31,6 @@ export async function GET(
         me.body,
         me.status,
         me.scheduled_send_at,
-        me.sent_by,
         me.created_by,
         me.updated_by,
         me.created_at,
@@ -147,7 +146,6 @@ export async function GET(
         body: row.body || undefined,
         status: row.status || 'draft',
         scheduledSendAt: row.scheduled_send_at || undefined,
-        sentBy: row.sent_by?.toString() || undefined,
         createdBy: row.created_by?.toString() || undefined,
         updatedBy: row.updated_by?.toString() || undefined,
         createdAt: row.created_at,
@@ -158,7 +156,7 @@ export async function GET(
       const studentDetails: any = {};
       Object.keys(row).forEach((key) => {
         // Skip mentor email and stakeholder columns
-        if (['id', 'student_id', 'es_id', 'subject', 'body', 'status', 'scheduled_send_at', 'sent_by', 'created_by', 'updated_by', 'created_at', 'updated_at', 
+        if (['id', 'student_id', 'es_id', 'subject', 'body', 'status', 'scheduled_send_at', 'created_by', 'updated_by', 'created_at', 'updated_at', 
              'stakeholder_es_id', 'es_type', 'full_name', 'email', 'phone', 'organization', 'title', 'location', 'graduation_year', 'linkedin_url', 'bio_text', 'bio_embedding', 'expertise'].includes(key)) {
           return; // Skip these columns
         }
@@ -253,7 +251,6 @@ export async function POST(
       body: emailBody,
       status,
       scheduledSendAt,
-      sentBy,
       updatedBy,
       email, // email to update in external_stakeholders table
     } = body;
@@ -306,11 +303,6 @@ export async function POST(
     if (scheduledSendAt !== undefined) {
       updates.push(`scheduled_send_at = $${paramIndex++}`);
       values.push(scheduledSendAt);
-    }
-
-    if (sentBy !== undefined) {
-      updates.push(`sent_by = $${paramIndex++}`);
-      values.push(sentBy);
     }
 
     if (updatedBy !== undefined) {
@@ -367,7 +359,6 @@ export async function POST(
         body: updatedRow.body || undefined,
         status: updatedRow.status || 'draft',
         scheduledSendAt: updatedRow.scheduled_send_at || undefined,
-        sentBy: updatedRow.sent_by?.toString() || undefined,
         createdBy: updatedRow.created_by?.toString() || undefined,
         updatedBy: updatedRow.updated_by?.toString() || undefined,
         createdAt: updatedRow.created_at,
@@ -389,9 +380,8 @@ export async function POST(
           subject: row.subject || undefined,
           body: row.body || undefined,
           status: row.status || 'draft',
-          scheduledSendAt: row.scheduled_send_at || undefined,
-          sentBy: row.sent_by?.toString() || undefined,
-          createdBy: row.created_by?.toString() || undefined,
+        scheduledSendAt: row.scheduled_send_at || undefined,
+        createdBy: row.created_by?.toString() || undefined,
           updatedBy: row.updated_by?.toString() || undefined,
           createdAt: row.created_at,
           updatedAt: row.updated_at,
