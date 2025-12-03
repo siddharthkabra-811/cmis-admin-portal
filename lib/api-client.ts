@@ -461,10 +461,31 @@ export const api = {
     gpa?: number;
     skills?: string;
     password?: string;
-    isRegistered?: boolean;
-  }) =>
+      isRegistered?: boolean;
+    }) =>
     apiRequest<any>("/students", {
       method: "POST",
       body: JSON.stringify(student),
+    }),
+
+  // N8n Mentor Matching Trigger
+  triggerMentorMatching: (payload: {
+    esId: string;
+    studentId: string;
+  }) =>
+    apiRequest<{
+      success: boolean;
+      n8nResponse: any;
+      payload: {
+        esId: string;
+        studentId: string;
+        mentor: any;
+        student: any;
+        triggeredByUserId?: string;
+        triggeredAt: string;
+      };
+    }>("/n8n/mentor-matching-trigger", {
+      method: "POST",
+      body: JSON.stringify(payload),
     }),
 };
