@@ -388,29 +388,12 @@ export const api = {
   updateMentorEmailByStakeholder: (
     esId: string,
     updates: {
-      id: string; // mentor email id
       subject?: string;
       body?: string;
-      status?: string;
-      scheduledSendAt?: string;
-      updatedBy?: number;
       email?: string; // email to update in external_stakeholders table
     }
   ) =>
     apiRequest<{
-      mentorEmail: {
-        id: string;
-        studentId: string;
-        esId: string;
-        subject?: string;
-        body?: string;
-        status: string;
-        scheduledSendAt?: string;
-        createdBy?: string;
-        updatedBy?: string;
-        createdAt: string;
-        updatedAt: string;
-      };
       stakeholder: {
         esId: string;
         esType: string;
@@ -426,6 +409,7 @@ export const api = {
         bioEmbedding?: string;
         expertise?: string;
       };
+      status: string;
     }>(`/mentors/${esId}/emails`, {
       method: "POST",
       body: JSON.stringify(updates),
