@@ -184,37 +184,39 @@ export const api = {
     return apiRequest<any[]>(`/judges${query ? `?${query}` : ""}`);
   },
 
-  getJudgeById: (id: string) =>
-    apiRequest<any>(`/judges/${id}`),
+  getJudgeById: (id: string) => apiRequest<any>(`/judges/${id}`),
 
-  updateJudge: (id: string, judge: {
-    esType?: string;
-    fullName?: string;
-    email?: string;
-    phone?: string;
-    organization?: string;
-    title?: string;
-    location?: string;
-    graduationYear?: number;
-    linkedinUrl?: string;
-    bioText?: string;
-    bioEmbedding?: string;
-  }) =>
+  updateJudge: (
+    id: string,
+    judge: {
+      esType?: string;
+      fullName?: string;
+      email?: string;
+      phone?: string;
+      organization?: string;
+      title?: string;
+      location?: string;
+      graduationYear?: number;
+      linkedinUrl?: string;
+      bioText?: string;
+      bioEmbedding?: string;
+    }
+  ) =>
     apiRequest<any>(`/judges/${id}`, {
-      method: 'PUT',
+      method: "PUT",
       body: JSON.stringify(judge),
     }),
 
   deleteJudge: (id: string) =>
     apiRequest<any>(`/judges/${id}`, {
-      method: 'DELETE',
+      method: "DELETE",
     }),
 
   // N8n
   triggerEmail: (payload: {
-    eventId: string;
+    eventId?: string;
     eventTitle?: string;
-    recipients: string[];
+    recipients?: number[];
     subject?: string;
     template?: string;
   }) =>
@@ -229,24 +231,26 @@ export const api = {
     type?: string;
     payload?: any;
   }) =>
-    apiRequest<any>('/n8n/workflow-trigger', {
-      method: 'POST',
+    apiRequest<any>("/n8n/workflow-trigger", {
+      method: "POST",
       body: JSON.stringify(payload),
     }),
 
   // Event Judges
   getEventJudges: (eventId: string) =>
-    apiRequest<any[]>(`/events/${eventId}/judges`),
+    apiRequest<any[]>(`/events/${eventId}/judges`, {
+      method: "GET",
+    }),
 
   associateJudgeWithEvent: (eventId: string, esId: string) =>
     apiRequest<any>(`/events/${eventId}/judges`, {
-      method: 'POST',
+      method: "POST",
       body: JSON.stringify({ esId }),
     }),
 
   removeJudgeFromEvent: (eventId: string, esId: string) =>
     apiRequest<any>(`/events/${eventId}/judges?esId=${esId}`, {
-      method: 'DELETE',
+      method: "DELETE",
     }),
 
   // Outreach Emails
@@ -270,22 +274,78 @@ export const api = {
     status?: string;
     scheduledSendAt?: string;
   }) =>
-    apiRequest<any>('/outreach-emails', {
-      method: 'POST',
+    apiRequest<any>("/outreach-emails", {
+      method: "POST",
       body: JSON.stringify(email),
     }),
 
-  updateOutreachEmail: (id: string, updates: {
-    subject?: string;
-    body?: string;
-  }) =>
+  updateOutreachEmail: (
+    id: string,
+    updates: {
+      subject?: string;
+      body?: string;
+    }
+  ) =>
     apiRequest<any>(`/outreach-emails/${id}`, {
-      method: 'PUT',
+      method: "PUT",
       body: JSON.stringify(updates),
     }),
 
   deleteOutreachEmail: (id: string) =>
     apiRequest<any>(`/outreach-emails/${id}`, {
-      method: 'DELETE',
+      method: "DELETE",
+    }),
+
+  // Mentor Emails
+  getMentorEmails: (filters?: {
+    studentId?: string;
+    esId?: string;
+    id?: string;
+  }) => {
+    const params = new URLSearchParams();
+    if (filters?.studentId) params.append('student_id', filters.studentId);
+    if (filters?.esId) params.append('es_id', filters.esId);
+    if (filters?.id) params.append('id', filters.id);
+    const queryString = params.toString();
+    return apiRequest<any[]>(`/mentor-emails${queryString ? `?${queryString}` : ''}`);
+  },
+
+  getMentorEmailById: (id: string) =>
+    apiRequest<any>(`/mentor-emails/${id}`),
+
+  createMentorEmail: (email: {
+    studentId: string;
+    esId: string;
+    subject?: string;
+    body?: string;
+    status?: string;
+    scheduledSendAt?: string;
+    sentBy?: number;
+    createdBy?: number;
+  }) =>
+    apiRequest<any>("/mentor-emails", {
+      method: "POST",
+      body: JSON.stringify(email),
+    }),
+
+  updateMentorEmail: (
+    id: string,
+    updates: {
+      subject?: string;
+      body?: string;
+      status?: string;
+      scheduledSendAt?: string;
+      sentBy?: number;
+      updatedBy?: number;
+    }
+  ) =>
+    apiRequest<any>(`/mentor-emails/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(updates),
+    }),
+
+  deleteMentorEmail: (id: string) =>
+    apiRequest<any>(`/mentor-emails/${id}`, {
+      method: "DELETE",
     }),
 };

@@ -15,6 +15,7 @@ import { Lock, LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "@mantine/form";
+import { toast } from "sonner";
 
 export default function LoginPage() {
   const [error, setError] = useState("");
@@ -48,6 +49,9 @@ export default function LoginPage() {
       }
   
       localStorage.setItem("token", data?.data?.token ?? "");
+      toast.success("Welcome back!", {
+        description: "You have successfully logged in.",
+      });
       router.push("/dashboard");
     } catch (err: any) {
       const message =
@@ -55,22 +59,25 @@ export default function LoginPage() {
         err?.error ||
         "Unable to log in. Please try again in a moment.";
       setError(message);
+      toast.error("Login failed", {
+        description: message,
+      });
       setLoading(false);
     } finally {
       setLoading(false);
     }
   };
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5 p-4">
-      <Card className="w-full max-w-md shadow-lg">
-        <CardHeader className="space-y-2 text-center">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-secondary/5 p-4 animate-fade-in">
+      <Card className="w-full max-w-md shadow-xl hover-lift transition-smooth border-2 border-primary/20 animate-fade-in-up">
+        <CardHeader className="space-y-2 text-center bg-gradient-to-r from-primary/5 to-transparent">
           <div className="flex justify-center mb-4">
-            <div className="bg-primary p-3 rounded-lg">
+            <div className="bg-gradient-to-br from-primary to-secondary p-3 rounded-lg shadow-md animate-pulse-glow">
               <Lock className="h-6 w-6 text-primary-foreground" />
             </div>
           </div>
-          <CardTitle className="text-2xl">CMIS Admin Portal</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-3xl font-bold text-gradient">CMIS Admin Portal</CardTitle>
+          <CardDescription className="text-base">
             Council of Management Information Systems - Texas A&M University
           </CardDescription>
         </CardHeader>
@@ -109,7 +116,7 @@ export default function LoginPage() {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full h-10 gap-2"
+              className="w-full h-10 gap-2 bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 shadow-md hover-lift transition-all"
             >
               <LogIn className="h-4 w-4" />
               {loading ? "Logging in..." : "Login"}

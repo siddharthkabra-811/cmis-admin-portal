@@ -39,11 +39,14 @@ export function formatEventDateTime(
     // Format time range
     let formattedTime = 'N/A';
     if (startTime && endTime) {
-      // Display times as-is with CST indicator
-      // Times are stored in HH:mm:ss format
-      formattedTime = `${startTime} - ${endTime} CST`;
+      // Remove seconds from time strings (convert HH:mm:ss to HH:mm)
+      const startTimeFormatted = startTime.substring(0, 5); // Extract HH:mm
+      const endTimeFormatted = endTime.substring(0, 5); // Extract HH:mm
+      formattedTime = `${startTimeFormatted} - ${endTimeFormatted} CST`;
     } else if (startTime) {
-      formattedTime = `${startTime} CST`;
+      // Remove seconds from time string (convert HH:mm:ss to HH:mm)
+      const startTimeFormatted = startTime.substring(0, 5); // Extract HH:mm
+      formattedTime = `${startTimeFormatted} CST`;
     }
     
     return { formattedDate, formattedTime };

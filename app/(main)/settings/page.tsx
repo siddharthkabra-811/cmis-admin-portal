@@ -25,18 +25,18 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="p-8 space-y-6 max-w-2xl">
+    <div className="p-8 space-y-6 max-w-2xl animate-fade-in">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold">Settings</h1>
-        <p className="text-muted-foreground mt-2">Manage portal settings and preferences</p>
+      <div className="animate-fade-in-up">
+        <h1 className="text-4xl font-bold text-gradient mb-2">Settings</h1>
+        <p className="text-muted-foreground mt-2 text-lg">Manage portal settings and preferences</p>
       </div>
 
       {/* Organization Settings */}
-      <Card>
-        <CardHeader>
+      <Card className="hover-lift transition-smooth animate-fade-in-up" style={{ animationDelay: '100ms' }}>
+        <CardHeader className="bg-gradient-to-r from-primary/5 to-transparent">
           <CardTitle className="flex items-center gap-2">
-            <Mail className="h-5 w-5" />
+            <Mail className="h-5 w-5 text-primary" />
             Organization Settings
           </CardTitle>
           <CardDescription>Update organization details</CardDescription>
@@ -68,10 +68,10 @@ export default function SettingsPage() {
       </Card>
 
       {/* Notification Settings */}
-      <Card>
-        <CardHeader>
+      <Card className="hover-lift transition-smooth animate-fade-in-up" style={{ animationDelay: '200ms' }}>
+        <CardHeader className="bg-gradient-to-r from-primary/5 to-transparent">
           <CardTitle className="flex items-center gap-2">
-            <Bell className="h-5 w-5" />
+            <Bell className="h-5 w-5 text-primary" />
             Notifications
           </CardTitle>
           <CardDescription>Configure notification preferences</CardDescription>
@@ -101,10 +101,10 @@ export default function SettingsPage() {
       </Card>
 
       {/* Security Settings */}
-      <Card>
-        <CardHeader>
+      <Card className="hover-lift transition-smooth animate-fade-in-up" style={{ animationDelay: '300ms' }}>
+        <CardHeader className="bg-gradient-to-r from-primary/5 to-transparent">
           <CardTitle className="flex items-center gap-2">
-            <Lock className="h-5 w-5" />
+            <Lock className="h-5 w-5 text-primary" />
             Security
           </CardTitle>
           <CardDescription>Manage security and access settings</CardDescription>
@@ -127,12 +127,20 @@ export default function SettingsPage() {
       </Card>
 
       {/* Save Button */}
-      <div className="flex gap-2">
-        <Button onClick={handleSave} className="gap-2" size="lg">
+      <div className="flex gap-2 items-center animate-fade-in-up" style={{ animationDelay: '400ms' }}>
+        <Button 
+          onClick={handleSave} 
+          className="gap-2 bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 shadow-md hover-lift transition-all" 
+          size="lg"
+        >
           <Save className="h-4 w-4" />
           Save Changes
         </Button>
-        {saved && <p className="text-green-600 text-sm flex items-center">✓ Changes saved successfully</p>}
+        {saved && (
+          <p className="text-emerald-600 text-sm flex items-center gap-2 animate-fade-in">
+            <span className="text-lg">✓</span> Changes saved successfully
+          </p>
+        )}
       </div>
     </div>
   )

@@ -18,15 +18,19 @@ export async function GET(
     const resolvedParams = await Promise.resolve(params);
     const { eventId } = resolvedParams;
 
+    if (!eventId) {
+      return createErrorResponse('Event ID is required', 400);
+    }
+
     // Verify event exists
     const event = await eventDb.findById(eventId);
     if (!event) {
-      return createErrorResponse('Event not found', 404);
+      return createErrorResponse(`Event with ID ${eventId} not found`, 404);
     }
 
-    // Get judges associated with this event from the junction table
+    // Get judges associated with this event from external_stakeholders table
     const result = await query(
-      `SELECT 
+      `SELECT DISTINCT
         es.es_id,
         es.es_type,
         es.full_name,
@@ -39,12 +43,13 @@ export async function GET(
         es.linkedin_url,
         es.bio_text,
         es.bio_embedding
-      FROM event_judges ej
-      INNER JOIN external_stakeholders es ON ej.es_id = es.es_id
-      WHERE ej.event_id = $1
+      FROM external_stakeholders es
+      INNER JOIN outreach_emails oe ON es.es_id = oe.es_id
+      WHERE oe.event_id = $1
       ORDER BY es.full_name ASC`,
       [eventId]
     );
+    console.log(result.rows,"dadas")
 
     const judges = result.rows.map((row) => ({
       id: row.es_id.toString(),
@@ -106,9 +111,9 @@ export async function POST(
       return createErrorResponse('Judge not found', 404);
     }
 
-    // Check if association already exists
+    // Check if association already exists in outreach_emails
     const existingCheck = await query(
-      'SELECT * FROM event_judges WHERE event_id = $1 AND es_id = $2',
+      'SELECT * FROM outreach_emails WHERE event_id = $1 AND es_id = $2',
       [eventId, esId]
     );
 
@@ -116,10 +121,10 @@ export async function POST(
       return createErrorResponse('Judge is already associated with this event', 409);
     }
 
-    // Create association
+    // Create association by creating an outreach email entry
     await query(
-      'INSERT INTO event_judges (event_id, es_id) VALUES ($1, $2)',
-      [eventId, esId]
+      'INSERT INTO outreach_emails (event_id, es_id, status) VALUES ($1, $2, $3)',
+      [eventId, esId, 'draft']
     );
 
     return createSuccessResponse(
@@ -155,9 +160,9 @@ export async function DELETE(
       return createErrorResponse('esId (judge ID) is required as query parameter', 400);
     }
 
-    // Remove association
+    // Remove association by deleting outreach email entries
     const result = await query(
-      'DELETE FROM event_judges WHERE event_id = $1 AND es_id = $2',
+      'DELETE FROM outreach_emails WHERE event_id = $1 AND es_id = $2',
       [eventId, esId]
     );
 

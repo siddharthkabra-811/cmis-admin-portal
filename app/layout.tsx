@@ -1,22 +1,22 @@
-import React from "react";
-import type { Metadata } from "next";
-// import { Geist, Geist_Mono } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
-import "./globals.css";
-import DashboardLayout from "@/components/dashboard-layout";
 import Providers from "@/providers/QuertClientProvider";
+import { Toaster } from "@/components/ui/sonner";
+import { Analytics } from "@vercel/analytics/next";
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import React from "react";
+import "./globals.css";
 
-// const _geist = Geist({ subsets: ["latin"] });
-// const _geistMono = Geist_Mono({ subsets: ["latin"] });
+
+const inter = Inter({ subsets: ["latin"] });
+
 
 export const metadata: Metadata = {
   title: "CMIS Admin Portal - Texas A&M",
   description:
     "Council of Management Information Systems Administration Portal",
   icons: {
-    icon: "/icon.svg",
+    icon: "/icon.jfif",
   },
-  generator: "v0.app",
 };
 
 export default function RootLayout({
@@ -26,9 +26,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`font-sans antialiased`}>
+      <body className={inter.className}>
         {/* <DashboardLayout>{children}</DashboardLayout> */}
         <Providers>{children}</Providers>
+        <Toaster />
         <Analytics />
       </body>
     </html>
