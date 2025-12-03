@@ -295,4 +295,57 @@ export const api = {
     apiRequest<any>(`/outreach-emails/${id}`, {
       method: "DELETE",
     }),
+
+  // Mentor Emails
+  getMentorEmails: (filters?: {
+    studentId?: string;
+    esId?: string;
+    id?: string;
+  }) => {
+    const params = new URLSearchParams();
+    if (filters?.studentId) params.append('student_id', filters.studentId);
+    if (filters?.esId) params.append('es_id', filters.esId);
+    if (filters?.id) params.append('id', filters.id);
+    const queryString = params.toString();
+    return apiRequest<any[]>(`/mentor-emails${queryString ? `?${queryString}` : ''}`);
+  },
+
+  getMentorEmailById: (id: string) =>
+    apiRequest<any>(`/mentor-emails/${id}`),
+
+  createMentorEmail: (email: {
+    studentId: string;
+    esId: string;
+    subject?: string;
+    body?: string;
+    status?: string;
+    scheduledSendAt?: string;
+    sentBy?: number;
+    createdBy?: number;
+  }) =>
+    apiRequest<any>("/mentor-emails", {
+      method: "POST",
+      body: JSON.stringify(email),
+    }),
+
+  updateMentorEmail: (
+    id: string,
+    updates: {
+      subject?: string;
+      body?: string;
+      status?: string;
+      scheduledSendAt?: string;
+      sentBy?: number;
+      updatedBy?: number;
+    }
+  ) =>
+    apiRequest<any>(`/mentor-emails/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(updates),
+    }),
+
+  deleteMentorEmail: (id: string) =>
+    apiRequest<any>(`/mentor-emails/${id}`, {
+      method: "DELETE",
+    }),
 };
