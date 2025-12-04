@@ -1,3 +1,5 @@
+// app/layout.tsx
+
 import Providers from "@/providers/QuertClientProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { Analytics } from "@vercel/analytics/next";
@@ -18,6 +20,7 @@ export const metadata: Metadata = {
     icon: "/icon.jfif",
   },
 };
+
 
 export default function RootLayout({
   children,
