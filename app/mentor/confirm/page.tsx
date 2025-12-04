@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, ExternalLink, Mail, User } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 interface MentorAssignment {
@@ -15,7 +15,7 @@ interface MentorAssignment {
   studentEmail: string;
 }
 
-export default function MentorConfirmationPage() {
+function MentorConfirmationContent() {
   const searchParams = useSearchParams();
   const [assignment, setAssignment] = useState<MentorAssignment | null>(null);
 
@@ -156,5 +156,39 @@ export default function MentorConfirmationPage() {
         </Card>
       </div>
     </div>
+  );
+}
+
+export default function MentorConfirmationPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-linear-to-br from-background via-background to-primary/5 flex items-center justify-center p-4">
+          <div className="w-full max-w-2xl">
+            <Card className="shadow-xl border-2">
+              <CardContent className="p-8 md:p-12 text-center space-y-6">
+                <div className="inline-flex items-center justify-center w-20 h-20">
+                  <Skeleton className="w-20 h-20 rounded-full" />
+                </div>
+                <div className="space-y-2">
+                  <Skeleton className="h-10 w-3/4 mx-auto" />
+                  <Skeleton className="h-6 w-2/3 mx-auto" />
+                </div>
+                <div className="flex flex-col items-center gap-3">
+                  <Skeleton className="w-20 h-20 rounded-full" />
+                  <Skeleton className="h-8 w-48" />
+                </div>
+                <Skeleton className="h-11 w-40 mx-auto" />
+                <div className="pt-6 border-t">
+                  <Skeleton className="h-4 w-64 mx-auto" />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      }
+    >
+      <MentorConfirmationContent />
+    </Suspense>
   );
 }
