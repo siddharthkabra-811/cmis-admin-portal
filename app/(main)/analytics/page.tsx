@@ -91,10 +91,11 @@ const studentsData = [
 ];
 
 const studentsByYear = [
-  { year: "Freshman", count: 156, percentage: 24.3 },
-  { year: "Sophomore", count: 198, percentage: 30.8 },
-  { year: "Junior", count: 185, percentage: 28.8 },
-  { year: "Senior", count: 104, percentage: 16.2 },
+  { year: "Freshman", count: 145, percentage: 19.6 },
+  { year: "Sophomore", count: 185, percentage: 25.0 },
+  { year: "Junior", count: 172, percentage: 23.3 },
+  { year: "Senior", count: 97, percentage: 13.1 },
+  { year: "Graduate", count: 140, percentage: 18.9 },
 ];
 
 // Mock data for Funding Received
@@ -114,7 +115,7 @@ const fundingBySource = [
 ];
 
 export default function AnalyticsPage() {
-  const totalStudents = 643;
+  const totalStudents = studentsByYear.reduce((sum, item) => sum + item.count, 0);
   const totalFunding = fundingData.reduce((sum, item) => sum + item.amount, 0);
   const totalEvents = eventData.reduce((sum, item) => sum + item.events, 0);
   const totalPlacements = placementData.reduce((sum, item) => sum + item.placed, 0);
@@ -280,8 +281,8 @@ export default function AnalyticsPage() {
                   <YAxis />
                   <Tooltip />
                   <Legend />
-                  <Area type="monotone" dataKey="placed" stackId="1" stroke={THEME_COLORS.success} fill={THEME_COLORS.success} name="Placed" />
-                  <Area type="monotone" dataKey="pending" stackId="1" stroke={THEME_COLORS.warning} fill={THEME_COLORS.warning} name="Pending" />
+                  <Area type="monotone" dataKey="placed" stackId="1" stroke={THEME_COLORS.primary} fill={THEME_COLORS.primary} name="Placed" />
+                  <Area type="monotone" dataKey="pending" stackId="1" stroke="#d0d0d0" fill="#ffffff" name="Pending" />
                 </AreaChart>
               </ResponsiveContainer>
             </CardContent>
@@ -300,8 +301,8 @@ export default function AnalyticsPage() {
                   <YAxis dataKey="category" type="category" width={150} />
                   <Tooltip />
                   <Legend />
-                  <Bar dataKey="placed" fill={THEME_COLORS.success} name="Placed" />
-                  <Bar dataKey="total" fill={THEME_COLORS.muted} name="Total Applications" />
+                  <Bar dataKey="placed" fill={THEME_COLORS.primary} name="Placed" />
+                  <Bar dataKey="total" fill="#f5f5f5" stroke={THEME_COLORS.primary} strokeWidth={1} name="Total Applications" />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
