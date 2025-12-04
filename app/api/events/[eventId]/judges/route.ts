@@ -48,7 +48,7 @@ export async function GET(
       FROM external_stakeholders es
       INNER JOIN outreach_emails oe ON es.es_id = oe.es_id
       WHERE oe.event_id = $1
-      ORDER BY oe.distance ASC NULLS LAST`,
+      ORDER BY oe.distance DESC NULLS LAST`,
       [eventId]
     );
 
