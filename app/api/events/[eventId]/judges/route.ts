@@ -29,8 +29,9 @@ export async function GET(
     }
 
     // Get judges associated with this event from external_stakeholders table
+    // Include distance from outreach_emails and order by distance ascending
     const result = await query(
-      `SELECT DISTINCT
+      `SELECT
         es.es_id,
         es.es_type,
         es.full_name,
@@ -42,14 +43,14 @@ export async function GET(
         es.graduation_year,
         es.linkedin_url,
         es.bio_text,
-        es.bio_embedding
+        es.bio_embedding,
+        oe.distance
       FROM external_stakeholders es
       INNER JOIN outreach_emails oe ON es.es_id = oe.es_id
       WHERE oe.event_id = $1
-      ORDER BY es.full_name ASC`,
+      ORDER BY oe.distance ASC NULLS LAST`,
       [eventId]
     );
-    console.log(result.rows,"dadas")
 
     const judges = result.rows.map((row) => ({
       id: row.es_id.toString(),
@@ -64,6 +65,7 @@ export async function GET(
       linkedinUrl: row.linkedin_url || undefined,
       bioText: row.bio_text || undefined,
       bioEmbedding: row.bio_embedding || undefined,
+      distance: row.distance !== null && row.distance !== undefined ? row.distance : undefined,
     }));
 
     return createSuccessResponse(
