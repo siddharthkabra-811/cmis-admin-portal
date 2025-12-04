@@ -148,30 +148,23 @@ export async function GET(request: NextRequest) {
       );
       message = `Found ${result.rows.length} mentor email(s) for this student and mentor combination`;
     } else if (studentId) {
-      // Update status to "sent" for all mentor emails with this student_id
-      await query(
-        `UPDATE mentor_emails 
-         SET status = 'sent', updated_at = CURRENT_TIMESTAMP 
-         WHERE student_id = $1`,
-        [studentId]
-      );
-
-      // Get all mentor emails with status for this student
-      // Include full student and mentor details
+      // Get all unique external stakeholders (mentors) associated with this student
+      // Also get the student details
       result = await query(
-        `SELECT 
-          me.id,
-          me.student_id,
-          me.es_id,
-          me.subject,
-          me.body,
-          me.status,
-          me.scheduled_send_at,
-          me.sent_by,
-          me.created_by,
-          me.updated_by,
-          me.created_at,
-          me.updated_at,
+        `SELECT DISTINCT
+          es.es_id,
+          es.es_type,
+          es.full_name,
+          es.email,
+          es.phone,
+          es.organization,
+          es.title,
+          es.location,
+          es.graduation_year,
+          es.linkedin_url,
+          es.bio_text,
+          es.bio_embedding,
+          es.expertise,
           -- Student details (all columns from cmis_students)
           cs.student_id as student_student_id,
           cs.uin,
@@ -194,29 +187,15 @@ export async function GET(request: NextRequest) {
           cs.skills,
           cs.password,
           cs.is_registrered,
-          cs.name,
-          -- External stakeholder (mentor) details
-          es.es_id as mentor_es_id,
-          es.es_type,
-          es.full_name as mentor_full_name,
-          es.email as mentor_email,
-          es.phone as mentor_phone,
-          es.organization as mentor_organization,
-          es.title as mentor_title,
-          es.location as mentor_location,
-          es.graduation_year as mentor_graduation_year,
-          es.linkedin_url as mentor_linkedin_url,
-          es.bio_text as mentor_bio_text,
-          es.bio_embedding as mentor_bio_embedding,
-          es.expertise as mentor_expertise
+          cs.name
         FROM mentor_emails me
         INNER JOIN external_stakeholders es ON me.es_id = es.es_id
         INNER JOIN cmis_students cs ON me.student_id = cs.student_id
         WHERE me.student_id = $1
-        ORDER BY me.created_at DESC`,
+        ORDER BY es.full_name ASC`,
         [studentId]
       );
-      message = `Found ${result.rows.length} mentor email(s) for this student. Status updated to 'sent'.`;
+      message = `Found ${result.rows.length} mentor(s) associated with this student`;
     } else if (esId) {
       // Get all mentor emails for a specific mentor (external stakeholder)
       result = await query(
@@ -344,20 +323,18 @@ export async function GET(request: NextRequest) {
     let transformedData;
     
     if (studentId && !esId && !id) {
-      // When filtering by student_id only, return student details with array of mentor emails (including status)
+      // When filtering by student_id only, return student details with array of mentors
       let studentDetails: any = null;
-      const mentorEmails: any[] = [];
+      const mentors: any[] = [];
 
       result.rows.forEach((row) => {
         // Extract student details (only need to do this once since it's the same student)
         if (!studentDetails) {
           studentDetails = {};
           Object.keys(row).forEach((key) => {
-            // Skip mentor email and mentor columns
-            if (['id', 'student_id', 'es_id', 'subject', 'body', 'status', 'scheduled_send_at', 'sent_by', 'created_by', 'updated_by', 'created_at', 'updated_at',
-                 'mentor_es_id', 'mentor_es_type', 'mentor_full_name', 'mentor_email', 'mentor_phone', 'mentor_organization', 'mentor_title', 'mentor_location', 
-                 'mentor_graduation_year', 'mentor_linkedin_url', 'mentor_bio_text', 'mentor_bio_embedding', 'mentor_expertise'].includes(key)) {
-              return; // Skip these columns
+            // Skip mentor columns
+            if (['es_id', 'es_type', 'full_name', 'email', 'phone', 'organization', 'title', 'location', 'graduation_year', 'linkedin_url', 'bio_text', 'bio_embedding', 'expertise'].includes(key)) {
+              return; // Skip mentor columns
             }
             
             if (key.startsWith('student_')) {
@@ -406,40 +383,28 @@ export async function GET(request: NextRequest) {
           });
         }
 
-        // Extract mentor email details with status
-        const mentorEmail: any = {
-          id: row.id?.toString(),
-          status: row.status || 'sent', // Include updated status
-          subject: row.subject || undefined,
-          body: row.body || undefined,
-          scheduledSendAt: row.scheduled_send_at || undefined,
-          createdAt: row.created_at,
-          updatedAt: row.updated_at,
-        };
-
         // Extract mentor details
         const mentor: any = {};
-        if (row.mentor_es_id) mentor.esId = row.mentor_es_id.toString();
-        if (row.es_type || row.mentor_es_type) mentor.esType = row.es_type || row.mentor_es_type;
-        if (row.mentor_full_name) mentor.fullName = row.mentor_full_name;
-        if (row.mentor_email) mentor.email = row.mentor_email;
-        if (row.mentor_phone) mentor.phone = row.mentor_phone;
-        if (row.mentor_organization) mentor.organization = row.mentor_organization;
-        if (row.mentor_title) mentor.title = row.mentor_title;
-        if (row.mentor_location) mentor.location = row.mentor_location;
-        if (row.mentor_graduation_year) mentor.graduationYear = row.mentor_graduation_year;
-        if (row.mentor_linkedin_url) mentor.linkedinUrl = row.mentor_linkedin_url;
-        if (row.mentor_bio_text) mentor.bioText = row.mentor_bio_text;
-        if (row.mentor_bio_embedding) mentor.bioEmbedding = row.mentor_bio_embedding;
-        if (row.mentor_expertise) mentor.expertise = row.mentor_expertise;
+        if (row.es_id) mentor.esId = row.es_id;
+        if (row.es_type) mentor.esType = row.es_type;
+        if (row.full_name) mentor.fullName = row.full_name;
+        if (row.email) mentor.email = row.email;
+        if (row.phone) mentor.phone = row.phone;
+        if (row.organization) mentor.organization = row.organization;
+        if (row.title) mentor.title = row.title;
+        if (row.location) mentor.location = row.location;
+        if (row.graduation_year) mentor.graduationYear = row.graduation_year;
+        if (row.linkedin_url) mentor.linkedinUrl = row.linkedin_url;
+        if (row.bio_text) mentor.bioText = row.bio_text;
+        if (row.bio_embedding) mentor.bioEmbedding = row.bio_embedding;
+        if (row.expertise) mentor.expertise = row.expertise;
 
-        mentorEmail.mentor = mentor;
-        mentorEmails.push(mentorEmail);
+        mentors.push(mentor);
       });
 
       transformedData = {
         student: studentDetails,
-        mentorEmails: mentorEmails,
+        mentors: mentors,
       };
     } else {
       // For other cases, return mentor emails with student and mentor details
