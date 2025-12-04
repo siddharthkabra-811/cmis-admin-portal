@@ -12,7 +12,8 @@ import { toast } from "sonner";
 
 interface MentorAssignment {
   studentName: string;
-  studentEmail: string;
+  studentId: string;
+  esId:string;
 }
 
 function MentorConfirmationContent() {
@@ -21,11 +22,12 @@ function MentorConfirmationContent() {
 
   useEffect(() => {
     const studentName = searchParams.get("student_name") || "Your Mentee";
-    const studentEmail = searchParams.get("student_email") || "";
-
+    const studentId = searchParams.get("student_id") || "";
+    const esId = searchParams.get("es_id") || "";
     setAssignment({
       studentName,
-      studentEmail,
+      studentId,
+      esId,
     });
   }, [searchParams]);
 
