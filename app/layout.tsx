@@ -13,7 +13,7 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "CMIS Admin Portal - Texas A&M",
   description:
-    "Council of Management Information Systems Administration Portal",
+    "Council for the Management of Information Systems Administration Portal",
   icons: {
     icon: "/icon.jfif",
   },

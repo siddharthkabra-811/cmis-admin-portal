@@ -48,6 +48,7 @@ export default function EventDetailsPage() {
     },
     queryKey: ["event-detail", params?.id],
   });
+
   const { data: judges, isLoading: isLoadingJudges } = useQuery({
     queryFn: async () => {
       try {
@@ -67,7 +68,6 @@ export default function EventDetailsPage() {
     },
     queryKey: ["event-judges", params?.id],
   });
-
   const [activeJudge, setActiveJudge] = useState(judges?.[0]?.id);
 
   useEffect(() => {
@@ -132,7 +132,11 @@ export default function EventDetailsPage() {
     } else {
       setEmailSubject("");
     }
-    if (judgeEmail && judgeEmail.length > 0 && judgeEmail?.[0]?.stakeholder?.email) {
+    if (
+      judgeEmail &&
+      judgeEmail.length > 0 &&
+      judgeEmail?.[0]?.stakeholder?.email
+    ) {
       const to = judgeEmail?.[0]?.stakeholder?.email || "";
       setEmailTo(to);
     } else {
@@ -152,7 +156,11 @@ export default function EventDetailsPage() {
       const subject = judgeEmail?.[0].subject || "";
       setEmailSubject(subject);
     }
-      if (judgeEmail && judgeEmail.length > 0 && judgeEmail?.[0]?.stakeholder?.email) {
+    if (
+      judgeEmail &&
+      judgeEmail.length > 0 &&
+      judgeEmail?.[0]?.stakeholder?.email
+    ) {
       const to = judgeEmail?.[0]?.stakeholder?.email || "";
       setEmailTo(to);
     }
@@ -312,7 +320,10 @@ export default function EventDetailsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label htmlFor="email-subject" className="text-sm font-medium">
+                  <label
+                    htmlFor="email-subject"
+                    className="text-sm font-medium"
+                  >
                     Subject
                   </label>
                   <Input

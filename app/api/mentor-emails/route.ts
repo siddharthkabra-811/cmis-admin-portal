@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
           me.body,
           me.status,
           me.scheduled_send_at,
-          me.sent_by,
+          me.sent_at,
           me.created_by,
           me.updated_by,
           me.created_at,
@@ -97,7 +97,7 @@ export async function GET(request: NextRequest) {
           me.body,
           me.status,
           me.scheduled_send_at,
-          me.sent_by,
+          me.sent_at,
           me.created_by,
           me.updated_by,
           me.created_at,
@@ -148,8 +148,16 @@ export async function GET(request: NextRequest) {
       );
       message = `Found ${result.rows.length} mentor email(s) for this student and mentor combination`;
     } else if (studentId) {
+      // Update status to 'sent' for all mentor emails associated with this student
+      await query(
+        `UPDATE mentor_emails 
+         SET status = 'sent', updated_at = CURRENT_TIMESTAMP 
+         WHERE student_id = $1`,
+        [studentId]
+      );
+
       // Get all unique external stakeholders (mentors) associated with this student
-      // Also get the student details
+      // Also get the student details and mentor email status
       result = await query(
         `SELECT DISTINCT
           es.es_id,
@@ -165,6 +173,7 @@ export async function GET(request: NextRequest) {
           es.bio_text,
           es.bio_embedding,
           es.expertise,
+          me.status,
           -- Student details (all columns from cmis_students)
           cs.student_id as student_student_id,
           cs.uin,
@@ -195,7 +204,7 @@ export async function GET(request: NextRequest) {
         ORDER BY es.full_name ASC`,
         [studentId]
       );
-      message = `Found ${result.rows.length} mentor(s) associated with this student`;
+      message = `Found ${result.rows.length} mentor(s) associated with this student. Status updated to 'sent'.`;
     } else if (esId) {
       // Get all mentor emails for a specific mentor (external stakeholder)
       result = await query(
@@ -207,7 +216,7 @@ export async function GET(request: NextRequest) {
           me.body,
           me.status,
           me.scheduled_send_at,
-          me.sent_by,
+          me.sent_at,
           me.created_by,
           me.updated_by,
           me.created_at,
@@ -268,7 +277,7 @@ export async function GET(request: NextRequest) {
           me.body,
           me.status,
           me.scheduled_send_at,
-          me.sent_by,
+          me.sent_at,
           me.created_by,
           me.updated_by,
           me.created_at,
@@ -398,6 +407,7 @@ export async function GET(request: NextRequest) {
         if (row.bio_text) mentor.bioText = row.bio_text;
         if (row.bio_embedding) mentor.bioEmbedding = row.bio_embedding;
         if (row.expertise) mentor.expertise = row.expertise;
+        if (row.status) mentor.status = row.status;
 
         mentors.push(mentor);
       });
@@ -473,7 +483,7 @@ export async function GET(request: NextRequest) {
             } else {
               studentDetails[originalKey] = row[key];
             }
-          } else if (['id', 'student_id', 'es_id', 'subject', 'body', 'status', 'scheduled_send_at', 'sent_by', 'created_by', 'updated_by', 'created_at', 'updated_at'].includes(key)) {
+          } else if (['id', 'student_id', 'es_id', 'subject', 'body', 'status', 'scheduled_send_at', 'sent_at', 'created_by', 'updated_by', 'created_at', 'updated_at'].includes(key)) {
             // Mentor email columns
             if (key === 'student_id') {
               mentorEmailDetails.studentId = row[key];
@@ -481,8 +491,8 @@ export async function GET(request: NextRequest) {
               mentorEmailDetails.esId = row[key];
             } else if (key === 'scheduled_send_at') {
               mentorEmailDetails.scheduledSendAt = row[key];
-            } else if (key === 'sent_by') {
-              mentorEmailDetails.sentBy = row[key];
+            } else if (key === 'sent_at') {
+              mentorEmailDetails.sentAt = row[key];
             } else if (key === 'created_by') {
               mentorEmailDetails.createdBy = row[key];
             } else if (key === 'updated_by') {
