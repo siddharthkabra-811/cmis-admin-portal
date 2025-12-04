@@ -8,10 +8,12 @@ export async function GET(request: NextRequest) {
     // Accept any JSON payload
     const { searchParams } = new URL(request.url);
     const studentName = searchParams.get("student_name");
+    const studentId = searchParams.get("student_id");
+    const esId = searchParams.get("es_id");
 
     const n8nWebhookUrl = `${
       process.env.NEXT_PUBLIC_N8N_MENTOR_CONFIRMATION_WEBHOOK_URL
-    }?student_name=${encodeURIComponent(studentName || "")}`;
+    }?student_name=${encodeURIComponent(studentName || "")}&student_id=${encodeURIComponent(studentId || "")}&es_id=${encodeURIComponent(esId || "")}`;
     if (!n8nWebhookUrl) {
       return createErrorResponse(
         "NEXT_PUBLIC_N8N_MENTOR_CONFIRMATION_WEBHOOK_URL not configured",
