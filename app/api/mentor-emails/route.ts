@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
           me.body,
           me.status,
           me.scheduled_send_at,
-          me.sent_at,
+          me.sent_by,
           me.created_by,
           me.updated_by,
           me.created_at,
@@ -97,7 +97,7 @@ export async function GET(request: NextRequest) {
           me.body,
           me.status,
           me.scheduled_send_at,
-          me.sent_at,
+          me.sent_by,
           me.created_by,
           me.updated_by,
           me.created_at,
@@ -167,7 +167,7 @@ export async function GET(request: NextRequest) {
           me.body,
           me.status,
           me.scheduled_send_at,
-          me.sent_at,
+          me.sent_by,
           me.created_by,
           me.updated_by,
           me.created_at,
@@ -228,7 +228,7 @@ export async function GET(request: NextRequest) {
           me.body,
           me.status,
           me.scheduled_send_at,
-          me.sent_at,
+          me.sent_by,
           me.created_by,
           me.updated_by,
           me.created_at,
@@ -289,7 +289,7 @@ export async function GET(request: NextRequest) {
           me.body,
           me.status,
           me.scheduled_send_at,
-          me.sent_at,
+          me.sent_by,
           me.created_by,
           me.updated_by,
           me.created_at,
@@ -354,7 +354,7 @@ export async function GET(request: NextRequest) {
           studentDetails = {};
           Object.keys(row).forEach((key) => {
             // Skip mentor email and mentor columns
-            if (['id', 'student_id', 'es_id', 'subject', 'body', 'status', 'scheduled_send_at', 'sent_at', 'created_by', 'updated_by', 'created_at', 'updated_at',
+            if (['id', 'student_id', 'es_id', 'subject', 'body', 'status', 'scheduled_send_at', 'sent_by', 'created_by', 'updated_by', 'created_at', 'updated_at',
                  'mentor_es_id', 'mentor_es_type', 'mentor_full_name', 'mentor_email', 'mentor_phone', 'mentor_organization', 'mentor_title', 'mentor_location', 
                  'mentor_graduation_year', 'mentor_linkedin_url', 'mentor_bio_text', 'mentor_bio_embedding', 'mentor_expertise'].includes(key)) {
               return; // Skip these columns
@@ -508,7 +508,7 @@ export async function GET(request: NextRequest) {
             } else {
               studentDetails[originalKey] = row[key];
             }
-          } else if (['id', 'student_id', 'es_id', 'subject', 'body', 'status', 'scheduled_send_at', 'sent_at', 'created_by', 'updated_by', 'created_at', 'updated_at'].includes(key)) {
+          } else if (['id', 'student_id', 'es_id', 'subject', 'body', 'status', 'scheduled_send_at', 'sent_by', 'created_by', 'updated_by', 'created_at', 'updated_at'].includes(key)) {
             // Mentor email columns
             if (key === 'student_id') {
               mentorEmailDetails.studentId = row[key];
@@ -516,8 +516,8 @@ export async function GET(request: NextRequest) {
               mentorEmailDetails.esId = row[key];
             } else if (key === 'scheduled_send_at') {
               mentorEmailDetails.scheduledSendAt = row[key];
-            } else if (key === 'sent_at') {
-              mentorEmailDetails.sentAt = row[key];
+            } else if (key === 'sent_by') {
+              mentorEmailDetails.sentBy = row[key];
             } else if (key === 'created_by') {
               mentorEmailDetails.createdBy = row[key];
             } else if (key === 'updated_by') {
@@ -560,7 +560,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { studentId, esId, subject, body: emailBody, status, scheduledSendAt, sentAt, createdBy } = body;
+    const { studentId, esId, subject, body: emailBody, status, scheduledSendAt, sentBy, createdBy } = body;
 
     // Validate input
     if (!studentId || !esId) {
@@ -589,10 +589,10 @@ export async function POST(request: NextRequest) {
 
     // Create mentor email
     const result = await query(
-      `INSERT INTO mentor_emails (student_id, es_id, subject, body, status, scheduled_send_at, sent_at, created_by)
+      `INSERT INTO mentor_emails (student_id, es_id, subject, body, status, scheduled_send_at, sent_by, created_by)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING *`,
-      [studentId, esId, subject || null, emailBody || null, status || 'draft', scheduledSendAt || null, sentAt || null, createdBy || null]
+      [studentId, esId, subject || null, emailBody || null, status || 'draft', scheduledSendAt || null, sentBy || null, createdBy || null]
     );
 
     return createSuccessResponse(
