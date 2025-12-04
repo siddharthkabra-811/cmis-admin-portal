@@ -9,7 +9,7 @@ import { Save, Bell, Lock, Mail } from "lucide-react"
 
 export default function SettingsPage() {
   const [settings, setSettings] = useState({
-    organizationName: "Council of Management Information Systems",
+    organizationName: "Council for the Management of Information Systems",
     organizationEmail: "cmis@tamu.edu",
     organizationPhone: "+1 (979) 845-3211",
     notificationsEnabled: true,

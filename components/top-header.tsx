@@ -31,7 +31,7 @@ export function TopHeader() {
   React.useEffect(() => {
     const auth = localStorage.getItem("token");
     if (auth) {
-      setUsername("Hello");
+      setUsername("Admin");
     }
     // TODO: Update page routing logic here when user is authenticated and try to access /
     // TODO: Username logic here when user is authenticated
@@ -72,7 +72,7 @@ export function TopHeader() {
       <div className="flex items-center gap-4">
         {/* Profile */}
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
+          <DropdownMenuTrigger>
             <Button 
               variant="ghost" 
               size="sm" 

@@ -1,6 +1,5 @@
 "use client";
 
-
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -75,9 +74,12 @@ export default function LoginPage() {
               <Lock className="h-6 w-6 text-primary-foreground" />
             </div>
           </div>
-          <CardTitle className="text-3xl font-bold text-gradient">CMIS Admin Portal</CardTitle>
+          <CardTitle className="text-3xl font-bold text-gradient">
+            CMIS Admin Portal
+          </CardTitle>
           <CardDescription className="text-base">
-            Council of Management Information Systems - Texas A&M University
+            Council for the Management of Information Systems - Texas A&M
+            University
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -110,6 +112,21 @@ export default function LoginPage() {
                 disabled={loading}
                 className="h-10"
               />
+            </div>
+            <div className="flex items-center justify-between text-sm">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  className="rounded border-gray-300 text-maroon-500 focus:ring-maroon-500"
+                />
+                <span className="ml-2 text-gray-600">Remember me</span>
+              </label>
+              <button
+                type="button"
+                className="text-maroon-500 cursor-pointer hover:text-maroon-600 font-medium"
+              >
+                Forgot password?
+              </button>
             </div>
             {error && <p className="text-destructive text-sm">{error}</p>}
             <Button

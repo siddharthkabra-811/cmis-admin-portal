@@ -60,282 +60,6 @@ interface Student {
   potentialMentors: Mentor[];
 }
 
-// Mock data - replace with API call
-const mockStudentData: Record<number, Student> = {
-  1: {
-    id: 1,
-    name: "Alex Johnson",
-    email: "alex.j@tamu.edu",
-    year: "Junior",
-    gpa: "3.8",
-    interests: ["Machine Learning", "Cloud Computing", "Software Architecture"],
-    skills: ["Python", "Java", "AWS", "React", "Node.js"],
-    potentialMentors: [
-      {
-        id: 101,
-        name: "Dr. Sarah Williams",
-        company: "Google",
-        position: "Senior Software Engineer",
-        location: "Mountain View, CA",
-        expertise: [
-          "Machine Learning",
-          "Cloud Architecture",
-          "Distributed Systems",
-        ],
-        matchScore: 95,
-        yearsOfExperience: 12,
-      },
-      {
-        id: 102,
-        name: "John Martinez",
-        company: "Microsoft",
-        position: "Principal Engineer",
-        location: "Redmond, WA",
-        expertise: ["Cloud Computing", "Azure", "DevOps"],
-        matchScore: 88,
-        yearsOfExperience: 10,
-      },
-      {
-        id: 103,
-        name: "Emily Chen",
-        company: "Amazon",
-        position: "Software Development Manager",
-        location: "Seattle, WA",
-        expertise: ["AWS", "System Design", "Leadership"],
-        matchScore: 82,
-        yearsOfExperience: 8,
-      },
-    ],
-  },
-  2: {
-    id: 2,
-    name: "Sarah Smith",
-    email: "sarah.s@tamu.edu",
-    year: "Senior",
-    gpa: "3.9",
-    interests: ["Data Analytics", "AI/ML", "Business Intelligence"],
-    skills: ["Python", "R", "SQL", "TensorFlow", "Tableau"],
-    potentialMentors: [
-      {
-        id: 104,
-        name: "Dr. Robert Brown",
-        company: "Meta",
-        position: "Data Science Lead",
-        location: "Menlo Park, CA",
-        expertise: ["Machine Learning", "Data Analytics", "Product Analytics"],
-        matchScore: 92,
-        yearsOfExperience: 15,
-      },
-      {
-        id: 105,
-        name: "Jennifer Lee",
-        company: "Netflix",
-        position: "Senior Data Scientist",
-        location: "Los Gatos, CA",
-        expertise: ["Recommendation Systems", "A/B Testing", "Statistics"],
-        matchScore: 87,
-        yearsOfExperience: 9,
-      },
-      {
-        id: 106,
-        name: "Michael Park",
-        company: "Apple",
-        position: "ML Engineering Manager",
-        location: "Cupertino, CA",
-        expertise: ["Deep Learning", "Computer Vision", "iOS ML"],
-        matchScore: 85,
-        yearsOfExperience: 11,
-      },
-    ],
-  },
-  3: {
-    id: 3,
-    name: "Michael Chen",
-    email: "m.chen@tamu.edu",
-    year: "Sophomore",
-    gpa: "3.7",
-    interests: ["Mobile Development", "UI/UX Design", "Full Stack"],
-    skills: ["Swift", "Kotlin", "React Native", "Figma", "Firebase"],
-    potentialMentors: [
-      {
-        id: 107,
-        name: "Lisa Anderson",
-        company: "Tesla",
-        position: "Mobile Engineering Lead",
-        location: "Austin, TX",
-        expertise: ["iOS Development", "Mobile Architecture", "Product Design"],
-        matchScore: 90,
-        yearsOfExperience: 11,
-      },
-      {
-        id: 108,
-        name: "David Kim",
-        company: "SpaceX",
-        position: "Senior Mobile Engineer",
-        location: "Hawthorne, CA",
-        expertise: ["React Native", "Cross-Platform", "Performance"],
-        matchScore: 86,
-        yearsOfExperience: 7,
-      },
-      {
-        id: 109,
-        name: "Maria Garcia",
-        company: "IBM",
-        position: "UX Engineering Manager",
-        location: "New York, NY",
-        expertise: ["UI/UX", "Design Systems", "Accessibility"],
-        matchScore: 81,
-        yearsOfExperience: 9,
-      },
-    ],
-  },
-  4: {
-    id: 4,
-    name: "Emily Davis",
-    email: "e.davis@tamu.edu",
-    year: "Junior",
-    gpa: "3.85",
-    interests: [
-      "Enterprise Systems",
-      "Database Management",
-      "Business Analytics",
-    ],
-    skills: ["SQL", "Oracle", "SAP", "Power BI", "Project Management"],
-    potentialMentors: [
-      {
-        id: 110,
-        name: "Thomas Wilson",
-        company: "Oracle",
-        position: "Solutions Architect",
-        location: "Redwood City, CA",
-        expertise: [
-          "Database Systems",
-          "Cloud Infrastructure",
-          "Enterprise Solutions",
-        ],
-        matchScore: 89,
-        yearsOfExperience: 13,
-      },
-      {
-        id: 111,
-        name: "Patricia Moore",
-        company: "Salesforce",
-        position: "Principal Architect",
-        location: "San Francisco, CA",
-        expertise: ["CRM Systems", "Integration", "Business Process"],
-        matchScore: 84,
-        yearsOfExperience: 10,
-      },
-      {
-        id: 112,
-        name: "James Taylor",
-        company: "SAP",
-        position: "Senior Consultant",
-        location: "Walldorf, Germany",
-        expertise: ["ERP Systems", "SAP HANA", "Data Analytics"],
-        matchScore: 80,
-        yearsOfExperience: 8,
-      },
-    ],
-  },
-  5: {
-    id: 5,
-    name: "James Wilson",
-    email: "j.wilson@tamu.edu",
-    year: "Senior",
-    gpa: "3.95",
-    interests: ["Computer Graphics", "Game Development", "VR/AR"],
-    skills: ["C++", "Unity", "Unreal Engine", "OpenGL", "Shader Programming"],
-    potentialMentors: [
-      {
-        id: 113,
-        name: "Linda Jackson",
-        company: "Adobe",
-        position: "Graphics Engineering Lead",
-        location: "San Jose, CA",
-        expertise: ["Computer Graphics", "Rendering", "Creative Tools"],
-        matchScore: 93,
-        yearsOfExperience: 14,
-      },
-      {
-        id: 114,
-        name: "Kevin White",
-        company: "Unity Technologies",
-        position: "Senior Graphics Engineer",
-        location: "San Francisco, CA",
-        expertise: ["Game Engine", "3D Graphics", "Performance Optimization"],
-        matchScore: 88,
-        yearsOfExperience: 9,
-      },
-      {
-        id: 115,
-        name: "Nancy Harris",
-        company: "Meta",
-        position: "VR/AR Engineering Manager",
-        location: "Menlo Park, CA",
-        expertise: [
-          "Virtual Reality",
-          "Augmented Reality",
-          "Real-time Rendering",
-        ],
-        matchScore: 83,
-        yearsOfExperience: 10,
-      },
-    ],
-  },
-  6: {
-    id: 6,
-    name: "Lisa Anderson",
-    email: "l.anderson@tamu.edu",
-    year: "Sophomore",
-    gpa: "3.75",
-    interests: ["Network Security", "Ethical Hacking", "Security Operations"],
-    skills: [
-      "Python",
-      "Penetration Testing",
-      "Network Security",
-      "Linux",
-      "SIEM",
-    ],
-    potentialMentors: [
-      {
-        id: 116,
-        name: "Christopher Martin",
-        company: "Cisco",
-        position: "Security Architect",
-        location: "San Jose, CA",
-        expertise: ["Network Security", "Firewall Systems", "Zero Trust"],
-        matchScore: 91,
-        yearsOfExperience: 12,
-      },
-      {
-        id: 117,
-        name: "Barbara Thompson",
-        company: "Palo Alto Networks",
-        position: "Principal Security Engineer",
-        location: "Santa Clara, CA",
-        expertise: [
-          "Threat Intelligence",
-          "Cloud Security",
-          "Incident Response",
-        ],
-        matchScore: 86,
-        yearsOfExperience: 11,
-      },
-      {
-        id: 118,
-        name: "Daniel Garcia",
-        company: "CrowdStrike",
-        position: "Security Operations Lead",
-        location: "Austin, TX",
-        expertise: ["SOC Operations", "Threat Hunting", "Forensics"],
-        matchScore: 82,
-        yearsOfExperience: 8,
-      },
-    ],
-  },
-};
-
 export default function StudentDetailPage() {
   const params = useParams();
   const studentId = Number(params?.id);
@@ -345,6 +69,7 @@ export default function StudentDetailPage() {
   const [emailTo, setEmailTo] = useState("");
   const [emailSubject, setEmailSubject] = useState("");
   const [emailContent, setEmailContent] = useState("");
+  const [sentMentorIds, setSentMentorIds] = useState<Set<string>>(new Set());
 
   const { data, isLoading } = useQuery({
     queryKey: ["student-mentor", studentId],
@@ -422,6 +147,11 @@ export default function StudentDetailPage() {
     },
     onSuccess: async (data) => {
       if (data?.success) {
+        // Mark this mentor as having received an email
+        if (selectedMentor?.esId) {
+          setSentMentorIds(prev => new Set(prev).add(selectedMentor.esId!));
+        }
+        
         setIsModalOpen(false);
         queryClient.invalidateQueries({ queryKey: ["student-mentor"] });
         try {
@@ -791,8 +521,9 @@ export default function StudentDetailPage() {
                     size="sm"
                     className="w-full mt-auto"
                     onClick={() => handleConnectClick(mentor)}
+                    disabled={sentMentorIds.has(mentor?.esId || "")}
                   >
-                    Connect
+                    {sentMentorIds.has(mentor?.esId || "") ? "Email Sent" : "Connect"}
                   </Button>
                 </CardContent>
               </Card>
