@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Calendar, Users, Settings, LayoutDashboard } from "lucide-react";
+import { Calendar, Users, Settings, LayoutDashboard, BarChart3 } from "lucide-react";
 
 const menuItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/events", icon: Calendar, label: "Events" },
   { href: "/students", icon: Users, label: "Students and Mentors" },
+  { href: "/analytics", icon: BarChart3, label: "Analytics" },
   { href: "/settings", icon: Settings, label: "Settings" },
 ];
 
