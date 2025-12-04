@@ -148,23 +148,30 @@ export async function GET(request: NextRequest) {
       );
       message = `Found ${result.rows.length} mentor email(s) for this student and mentor combination`;
     } else if (studentId) {
-      // Get all unique external stakeholders (mentors) associated with this student
-      // Also get the student details
+      // Update status to "sent" for all mentor emails with this student_id
+      await query(
+        `UPDATE mentor_emails 
+         SET status = 'sent', updated_at = CURRENT_TIMESTAMP 
+         WHERE student_id = $1`,
+        [studentId]
+      );
+
+      // Get all mentor emails with status for this student
+      // Include full student and mentor details
       result = await query(
-        `SELECT DISTINCT
-          es.es_id,
-          es.es_type,
-          es.full_name,
-          es.email,
-          es.phone,
-          es.organization,
-          es.title,
-          es.location,
-          es.graduation_year,
-          es.linkedin_url,
-          es.bio_text,
-          es.bio_embedding,
-          es.expertise,
+        `SELECT 
+          me.id,
+          me.student_id,
+          me.es_id,
+          me.subject,
+          me.body,
+          me.status,
+          me.scheduled_send_at,
+          me.sent_by,
+          me.created_by,
+          me.updated_by,
+          me.created_at,
+          me.updated_at,
           -- Student details (all columns from cmis_students)
           cs.student_id as student_student_id,
           cs.uin,
@@ -187,15 +194,29 @@ export async function GET(request: NextRequest) {
           cs.skills,
           cs.password,
           cs.is_registrered,
-          cs.name
+          cs.name,
+          -- External stakeholder (mentor) details
+          es.es_id as mentor_es_id,
+          es.es_type,
+          es.full_name as mentor_full_name,
+          es.email as mentor_email,
+          es.phone as mentor_phone,
+          es.organization as mentor_organization,
+          es.title as mentor_title,
+          es.location as mentor_location,
+          es.graduation_year as mentor_graduation_year,
+          es.linkedin_url as mentor_linkedin_url,
+          es.bio_text as mentor_bio_text,
+          es.bio_embedding as mentor_bio_embedding,
+          es.expertise as mentor_expertise
         FROM mentor_emails me
         INNER JOIN external_stakeholders es ON me.es_id = es.es_id
         INNER JOIN cmis_students cs ON me.student_id = cs.student_id
         WHERE me.student_id = $1
-        ORDER BY es.full_name ASC`,
+        ORDER BY me.created_at DESC`,
         [studentId]
       );
-      message = `Found ${result.rows.length} mentor(s) associated with this student`;
+      message = `Found ${result.rows.length} mentor email(s) for this student. Status updated to 'sent'.`;
     } else if (esId) {
       // Get all mentor emails for a specific mentor (external stakeholder)
       result = await query(
