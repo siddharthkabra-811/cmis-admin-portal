@@ -344,18 +344,20 @@ export async function GET(request: NextRequest) {
     let transformedData;
     
     if (studentId && !esId && !id) {
-      // When filtering by student_id only, return student details with array of mentors
+      // When filtering by student_id only, return student details with array of mentor emails (including status)
       let studentDetails: any = null;
-      const mentors: any[] = [];
+      const mentorEmails: any[] = [];
 
       result.rows.forEach((row) => {
         // Extract student details (only need to do this once since it's the same student)
         if (!studentDetails) {
           studentDetails = {};
           Object.keys(row).forEach((key) => {
-            // Skip mentor columns
-            if (['es_id', 'es_type', 'full_name', 'email', 'phone', 'organization', 'title', 'location', 'graduation_year', 'linkedin_url', 'bio_text', 'bio_embedding', 'expertise'].includes(key)) {
-              return; // Skip mentor columns
+            // Skip mentor email and mentor columns
+            if (['id', 'student_id', 'es_id', 'subject', 'body', 'status', 'scheduled_send_at', 'sent_by', 'created_by', 'updated_by', 'created_at', 'updated_at',
+                 'mentor_es_id', 'mentor_es_type', 'mentor_full_name', 'mentor_email', 'mentor_phone', 'mentor_organization', 'mentor_title', 'mentor_location', 
+                 'mentor_graduation_year', 'mentor_linkedin_url', 'mentor_bio_text', 'mentor_bio_embedding', 'mentor_expertise'].includes(key)) {
+              return; // Skip these columns
             }
             
             if (key.startsWith('student_')) {
@@ -404,28 +406,40 @@ export async function GET(request: NextRequest) {
           });
         }
 
+        // Extract mentor email details with status
+        const mentorEmail: any = {
+          id: row.id?.toString(),
+          status: row.status || 'sent', // Include updated status
+          subject: row.subject || undefined,
+          body: row.body || undefined,
+          scheduledSendAt: row.scheduled_send_at || undefined,
+          createdAt: row.created_at,
+          updatedAt: row.updated_at,
+        };
+
         // Extract mentor details
         const mentor: any = {};
-        if (row.es_id) mentor.esId = row.es_id;
-        if (row.es_type) mentor.esType = row.es_type;
-        if (row.full_name) mentor.fullName = row.full_name;
-        if (row.email) mentor.email = row.email;
-        if (row.phone) mentor.phone = row.phone;
-        if (row.organization) mentor.organization = row.organization;
-        if (row.title) mentor.title = row.title;
-        if (row.location) mentor.location = row.location;
-        if (row.graduation_year) mentor.graduationYear = row.graduation_year;
-        if (row.linkedin_url) mentor.linkedinUrl = row.linkedin_url;
-        if (row.bio_text) mentor.bioText = row.bio_text;
-        if (row.bio_embedding) mentor.bioEmbedding = row.bio_embedding;
-        if (row.expertise) mentor.expertise = row.expertise;
+        if (row.mentor_es_id) mentor.esId = row.mentor_es_id.toString();
+        if (row.es_type || row.mentor_es_type) mentor.esType = row.es_type || row.mentor_es_type;
+        if (row.mentor_full_name) mentor.fullName = row.mentor_full_name;
+        if (row.mentor_email) mentor.email = row.mentor_email;
+        if (row.mentor_phone) mentor.phone = row.mentor_phone;
+        if (row.mentor_organization) mentor.organization = row.mentor_organization;
+        if (row.mentor_title) mentor.title = row.mentor_title;
+        if (row.mentor_location) mentor.location = row.mentor_location;
+        if (row.mentor_graduation_year) mentor.graduationYear = row.mentor_graduation_year;
+        if (row.mentor_linkedin_url) mentor.linkedinUrl = row.mentor_linkedin_url;
+        if (row.mentor_bio_text) mentor.bioText = row.mentor_bio_text;
+        if (row.mentor_bio_embedding) mentor.bioEmbedding = row.mentor_bio_embedding;
+        if (row.mentor_expertise) mentor.expertise = row.mentor_expertise;
 
-        mentors.push(mentor);
+        mentorEmail.mentor = mentor;
+        mentorEmails.push(mentorEmail);
       });
 
       transformedData = {
         student: studentDetails,
-        mentors: mentors,
+        mentorEmails: mentorEmails,
       };
     } else {
       // For other cases, return mentor emails with student and mentor details
