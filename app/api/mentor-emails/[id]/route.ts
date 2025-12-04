@@ -31,7 +31,7 @@ export async function GET(
         me.body,
         me.status,
         me.scheduled_send_at,
-        me.sent_by,
+        me.sent_at,
         me.created_by,
         me.updated_by,
         me.created_at,
@@ -150,7 +150,7 @@ export async function GET(
         } else {
           studentDetails[originalKey] = row[key];
         }
-      } else if (['id', 'student_id', 'es_id', 'subject', 'body', 'status', 'scheduled_send_at', 'sent_by', 'created_by', 'updated_by', 'created_at', 'updated_at'].includes(key)) {
+      } else if (['id', 'student_id', 'es_id', 'subject', 'body', 'status', 'scheduled_send_at', 'sent_at', 'created_by', 'updated_by', 'created_at', 'updated_at'].includes(key)) {
         // Mentor email columns
         if (key === 'student_id') {
           mentorEmailDetails.studentId = row[key];
@@ -158,8 +158,8 @@ export async function GET(
           mentorEmailDetails.esId = row[key];
         } else if (key === 'scheduled_send_at') {
           mentorEmailDetails.scheduledSendAt = row[key];
-        } else if (key === 'sent_by') {
-          mentorEmailDetails.sentBy = row[key];
+        } else if (key === 'sent_at') {
+          mentorEmailDetails.sentAt = row[key];
         } else if (key === 'created_by') {
           mentorEmailDetails.createdBy = row[key];
         } else if (key === 'updated_by') {
@@ -206,7 +206,7 @@ export async function PUT(
     const { id } = resolvedParams;
 
     const body = await request.json();
-    const { subject, body: emailBody, status, scheduledSendAt, sentBy, updatedBy } = body;
+    const { subject, body: emailBody, status, scheduledSendAt, sentAt, updatedBy } = body;
 
     if (!id) {
       return createErrorResponse('Mentor email ID is required', 400);
@@ -247,9 +247,9 @@ export async function PUT(
       values.push(scheduledSendAt);
     }
 
-    if (sentBy !== undefined) {
-      updates.push(`sent_by = $${paramIndex++}`);
-      values.push(sentBy);
+    if (sentAt !== undefined) {
+      updates.push(`sent_at = $${paramIndex++}`);
+      values.push(sentAt);
     }
 
     if (updatedBy !== undefined) {

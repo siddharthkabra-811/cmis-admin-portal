@@ -321,7 +321,7 @@ export const api = {
     body?: string;
     status?: string;
     scheduledSendAt?: string;
-    sentBy?: number;
+    sentAt?: string;
     createdBy?: number;
   }) =>
     apiRequest<any>("/mentor-emails", {
@@ -336,7 +336,7 @@ export const api = {
       body?: string;
       status?: string;
       scheduledSendAt?: string;
-      sentBy?: number;
+      sentAt?: string;
       updatedBy?: number;
     }
   ) =>
