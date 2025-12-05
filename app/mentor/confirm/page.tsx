@@ -39,7 +39,7 @@ function MentorConfirmationContent() {
         const response = await fetch(
           `/api/n8n/custom-trigger?student_name=${encodeURIComponent(
             assignment.studentName
-          )}`
+          )}&student_id=${encodeURIComponent(assignment.studentId)}&es_id=${encodeURIComponent(assignment.esId)}`
         );
         if (response.ok) {
           return await response.json();
