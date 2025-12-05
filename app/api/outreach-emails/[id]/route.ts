@@ -18,14 +18,34 @@ export async function PUT(
     const { id } = resolvedParams;
 
     const body = await request.json();
-    const { subject, body: emailBody } = body;
+    const { subject, body: emailBody, to } = body;
 
     // Validate input - at least one field should be provided
-    if (subject === undefined && emailBody === undefined) {
-      return createErrorResponse('At least subject or body must be provided for update', 400);
+    if (subject === undefined && emailBody === undefined && to === undefined) {
+      return createErrorResponse('At least subject, body, or to must be provided for update', 400);
     }
 
-    // Build update query dynamically
+    // First, get the es_id from the outreach email to update the stakeholder email if needed
+    const existingEmail = await query(
+      'SELECT es_id FROM outreach_emails WHERE outreach_id = $1',
+      [id]
+    );
+
+    if (existingEmail.rows.length === 0) {
+      return createErrorResponse('Outreach email not found', 404);
+    }
+
+    const esId = existingEmail.rows[0].es_id;
+
+    // Update stakeholder email if provided (from "to" field)
+    if (to !== undefined) {
+      await query(
+        'UPDATE external_stakeholders SET email = $1 WHERE es_id = $2',
+        [to, esId]
+      );
+    }
+
+    // Build update query dynamically for outreach email
     const updateFields: string[] = [];
     const values: any[] = [];
     let paramCount = 1;
